@@ -47,11 +47,11 @@ export default function AccountPage() {
       <div className="space-y-4">{orders.map(order => {
         let lines: Array<{name:string;quantity:number;size?:string;color?:string;price:number}> = [];
         try { lines = JSON.parse(order.products); } catch {}
-        return <article className="admin-order-card" key={order.id}>
+        return <Link href={"/account/orders/"+order.id} className="admin-order-card block transition-shadow hover:shadow-md" key={order.id} aria-label={"Отвори поръчка №"+order.id}>
           <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="admin-eyebrow">Поръчка №{order.id}</p><p className="font-semibold">{new Date(order.createdAt).toLocaleDateString("bg-BG")}</p></div>
             <span className="rounded-full border border-[#cbb99f] bg-[#f3eee6] px-3 py-1 text-sm">{order.status}</span></div>
           <div className="mt-4 space-y-2 text-sm">{lines.map((line,i)=><p key={i}>{line.name} × {line.quantity}{line.size ? ` · ${line.size}` : ""}{line.color ? ` · ${line.color}` : ""}</p>)}</div>
-          <div className="mt-4 flex flex-wrap justify-between gap-3 border-t pt-4 text-sm"><span className="text-[#777168]">{order.courier} · {order.deliveryType} · {order.city}</span><strong>{order.total.toFixed(2)} €</strong></div>
+          <div className="mt-4 flex flex-wrap justify-between gap-3 border-t pt-4 text-sm"><span className="text-[#777168]">{order.courier} · {order.deliveryType} · {order.city}</span><strong>{order.total.toFixed(2)} €</strong></div><p className="mt-3 text-xs font-semibold text-[#8b7864]">Виж детайли и изпрати лична бележка →</p>
         </article>;
       })}</div>}
   </main>;
