@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import AdminNavigation from "@/components/AdminNavigation";
 
 export default function NewProductPage() {
@@ -92,7 +94,7 @@ export default function NewProductPage() {
           <div><label className="admin-form-label">Размери</label><input value={form.sizes} onChange={(e) => update("sizes", e.target.value)} placeholder="XS,S,M,L,XL" /></div>
           <div><label className="admin-form-label">Цветове</label><input value={form.colors} onChange={(e) => update("colors", e.target.value)} placeholder="Черен,Бял,Бежов" /></div>
         </div>
-        <div><label className="admin-form-label">Основна снимка</label><div className="admin-upload-preview"><input required type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />{previewUrl && <img src={previewUrl} alt="Преглед на избраната снимка" />}</div><p className="mt-2 text-xs text-[#8a8378]">JPG, PNG или WebP · Максимум 8 MB. Прегледът се показва преди качване.</p></div>
+        <div><label className="admin-form-label">Основна снимка</label><div className="admin-upload-preview"><input required type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />{previewUrl && <Image src={previewUrl} alt="Преглед на избраната снимка" width={88} height={110} unoptimized />}</div><p className="mt-2 text-xs text-[#8a8378]">JPG, PNG или WebP · Максимум 8 MB. Прегледът се показва преди качване.</p></div>
         <div><label className="admin-form-label">Описание</label><textarea value={form.description} onChange={(e) => update("description", e.target.value)} placeholder="Материя, кройка, детайли и друга полезна информация..." /></div>
         {error && <p role="alert" className="border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
         <div className="flex flex-wrap gap-3 border-t border-[#ebe6dd] pt-5">
