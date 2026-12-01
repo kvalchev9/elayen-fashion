@@ -11,6 +11,7 @@ type ProductInput = {
   sizes: string;
   colors: string;
   image: string;
+  images: string;
   description: string;
 };
 
@@ -21,6 +22,7 @@ function parseProductInput(value: unknown): ProductInput | null {
   const name = typeof body.name === "string" ? body.name.trim() : "";
   const category = typeof body.category === "string" ? body.category.trim() : "";
   const image = typeof body.image === "string" ? body.image.trim() : "";
+  const images = Array.isArray(body.images) ? body.images.filter((item): item is string => typeof item === "string").map((item) => item.trim()) : [image];
   const sizes = typeof body.sizes === "string" ? body.sizes.trim() : "";
   const colors = typeof body.colors === "string" ? body.colors.trim() : "";
   const description =
@@ -37,6 +39,7 @@ function parseProductInput(value: unknown): ProductInput | null {
     !name || name.length > 160 ||
     !category || category.length > 100 ||
     !image || image.length > 2_000 ||
+    images.length < 1 || images.length > 12 || images.some((item) => !item || item.length > 2_000) ||
     !Number.isFinite(price) || price < 0 || price > 1_000_000 ||
     (oldPrice !== null && (!Number.isFinite(oldPrice) || oldPrice < 0 || oldPrice > 1_000_000)) ||
     !Number.isSafeInteger(stock) || stock < 0 || stock > 1_000_000 ||
@@ -45,16 +48,16 @@ function parseProductInput(value: unknown): ProductInput | null {
     return null;
   }
 
-  if (!image.startsWith("/") && !image.startsWith("data:image/")) {
+  if (images.some((item) => !item.startsWith("/") && !item.startsWith("data:image/"))) {
     try {
-      const parsed = new URL(image);
+      const parsed = new URL(images.find((item) => !item.startsWith("/") && !item.startsWith("data:image/"))!);
       if (parsed.protocol !== "https:") return null;
     } catch {
       return null;
     }
   }
 
-  return { name, price, oldPrice, stock, category, sizes, colors, image, description };
+  return { name, price, oldPrice, stock, category, sizes, colors, image: images[0], images: JSON.stringify(images), description };
 }
 
 export async function POST(request: Request) {

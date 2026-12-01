@@ -74,6 +74,7 @@ export default function Navbar() {
         </nav>
 
         <div className="nav-actions">
+          <Link href="/account/login" className="nav-icon" aria-label="Клиентски профил"><User size={19} /></Link>
           <Link href="/products" className="nav-icon" aria-label="Търсене"><Search size={19} /></Link>
           <Link href="/wishlist" className="nav-icon" aria-label="Любими">
             <Heart size={19} />

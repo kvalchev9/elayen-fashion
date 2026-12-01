@@ -2,68 +2,51 @@ generator client {
   provider = "prisma-client-js"
 }
 
-
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
-
-
-model Order {
-
-  id            Int      @id @default(autoincrement())
-
-  name          String
-
-  email         String   @default("")
-
-  phone         String
-
-  city          String
-
-  address       String
-
-  courier       String   @default("")
-
-  deliveryType  String   @default("")
-
-  products      String
-
-  total         Float
-
-  status        String   @default("Нова")
-
-  createdAt     DateTime @default(now())
-
+model Customer {
+  id Int @id @default(autoincrement())
+  name String
+  email String @unique
+  passwordHash String
+  emailVerifiedAt DateTime?
+  emailVerificationHash String? @unique
+  emailVerificationExpiresAt DateTime?
+  verificationEmailSentAt DateTime?
+  passwordResetHash String? @unique
+  passwordResetExpiresAt DateTime?
+  createdAt DateTime @default(now())
 }
 
-
-
-
+model Order {
+  id Int @id @default(autoincrement())
+  name String
+  email String @default("")
+  phone String
+  city String
+  address String
+  courier String @default("")
+  deliveryType String @default("")
+  products String
+  total Float
+  status String @default("Нова")
+  createdAt DateTime @default(now())
+}
 
 model Product {
-
-  id          Int      @id @default(autoincrement())
-
-  name        String
-
-  price       Float
-
-  oldPrice    Float?
-
-  stock       Int      @default(0)
-
-  image       String
-
-  category    String
-
-  sizes       String   @default("")
-
-  colors      String   @default("")
-
+  id Int @id @default(autoincrement())
+  name String
+  price Float
+  oldPrice Float?
+  stock Int @default(0)
+  image String
+  images String @default("[]")
+  category String
+  sizes String @default("")
+  colors String @default("")
   description String?
-
-  createdAt   DateTime @default(now())
-
+  createdAt DateTime @default(now())
 }

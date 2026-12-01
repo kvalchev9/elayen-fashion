@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import AddToCartButton from "@/components/AddToCartButton";
-import ProductImageLightbox from "@/components/ProductImageLightbox";
+import ProductGallery from "@/components/ProductGallery";
 import ProductDescription from "@/components/ProductDescription";
 
 
@@ -45,6 +45,15 @@ export default async function ProductPage({
 
 
 
+  let galleryImages: string[] = [product.image];
+  try {
+    const parsed: unknown = JSON.parse(product.images || "[]");
+    if (Array.isArray(parsed)) galleryImages = parsed.filter((item): item is string => typeof item === "string" && item.length > 0);
+  } catch {
+    galleryImages = [product.image];
+  }
+  if (!galleryImages.length && product.image) galleryImages = [product.image];
+
   const sizes = product.sizes
 
     ? product.sizes.split(",")
@@ -80,7 +89,7 @@ export default async function ProductPage({
 
         <div className="relative h-[600px] overflow-hidden rounded-xl bg-gray-100">
           {product.image && (
-            <ProductImageLightbox src={product.image} alt={product.name} />
+            <ProductGallery images={galleryImages} alt={product.name} />
           )}
         </div>
 
