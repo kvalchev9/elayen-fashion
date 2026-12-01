@@ -279,7 +279,13 @@ export default async function OrdersPage({
           {orders.map((order) => {
 
 
-            const products = JSON.parse(order.products);
+            const products = JSON.parse(order.products) as Array<{
+              id: number;
+              name: string;
+              quantity: number;
+              size?: string;
+              color?: string;
+            }>;
 
 
 
@@ -380,7 +386,7 @@ export default async function OrdersPage({
                   <div className="rounded bg-gray-100 p-4 text-black">
 
 
-                    {products.map((product:any, index:number)=> (
+                    {products.map((product, index) => (
 
                       <div
                         key={`${product.id}-${index}`}
