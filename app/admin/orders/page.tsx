@@ -3,6 +3,7 @@ import OrderStatus from "@/components/OrderStatus";
 import DeleteOrder from "@/components/DeleteOrder";
 import AdminNavigation from "@/components/AdminNavigation";
 import OrdersFilter from "@/components/OrdersFilter";
+import MarkOrdersRead from "@/components/MarkOrdersRead";
 
 type Props = {
   searchParams: Promise<{ status?: string }>;
@@ -49,6 +50,7 @@ export default async function OrdersPage({ searchParams }: Props) {
 
   return (
     <main className="admin-shell">
+      <MarkOrdersRead />
       <div className="admin-heading">
         <div>
           <p className="admin-eyebrow">ELAYEN · Управление</p>

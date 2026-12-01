@@ -20,6 +20,7 @@ model Order {
   total        Float
   status       String   @default("Нова")
   createdAt    DateTime @default(now())
+  viewedAt     DateTime?
 }
 
 model Product {
