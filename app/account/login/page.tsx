@@ -32,6 +32,7 @@ export default function CustomerLoginPage() {
     <input id="customer-email" required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} />
     <label className="admin-form-label mt-4" htmlFor="customer-password">Парола</label>
     <input id="customer-password" required type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} />
+    <div className="mt-2 text-right text-sm"><Link className="underline" href="/account/forgot-password">Забравена парола?</Link></div>
     {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
     <button className="button-primary mt-6 w-full" disabled={busy}>{busy ? "Влизане..." : "Вход"}</button>
     <p className="mt-5 text-center text-sm">Нямаш профил? <Link className="underline" href="/account/register">Регистрация</Link></p>
