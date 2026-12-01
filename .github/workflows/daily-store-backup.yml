@@ -53,10 +53,19 @@ jobs:
           find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
           tar -czf ../elayen-backup.tar.gz .
 
-      - name: Store backup artifact
+      - name: Encrypt archive before storing it
+        env:
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          test -n "$BACKUP_ENCRYPTION_KEY"
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_ENCRYPTION_KEY" \
+            --symmetric --cipher-algo AES256 --output elayen-backup.tar.gz.gpg elayen-backup.tar.gz
+          shred -u elayen-backup.tar.gz
+
+      - name: Store encrypted backup artifact
         uses: actions/upload-artifact@v4
         with:
           name: elayen-backup-${{ github.run_id }}
-          path: elayen-backup.tar.gz
+          path: elayen-backup.tar.gz.gpg
           if-no-files-found: error
           retention-days: 30
