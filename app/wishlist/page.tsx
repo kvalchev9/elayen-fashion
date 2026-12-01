@@ -24,7 +24,7 @@ export default function WishlistPage() {
 
           <Link
             href="/products"
-            className="rounded-lg bg-white px-6 py-3 text-black"
+            className="inline-flex items-center justify-center rounded-lg bg-black px-6 py-3 font-medium !text-white shadow-sm transition-colors hover:bg-gray-800 hover:!text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
           >
             Разгледай продуктите
           </Link>
@@ -54,9 +54,7 @@ export default function WishlistPage() {
               </p>
 
               <button
-                onClick={() =>
-                  removeFromWishlist(item.id)
-                }
+                onClick={() => removeFromWishlist(item.id)}
                 className="mt-4 rounded-lg bg-red-600 px-4 py-2 text-white"
               >
                 Премахни
