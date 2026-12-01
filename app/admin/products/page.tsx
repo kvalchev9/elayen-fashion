@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import DeleteProductButton from "@/components/DeleteProductButton";
+import AdminNavigation from "@/components/AdminNavigation";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,8 @@ export default async function ProductsPage() {
         </div>
         <Link href="/admin/products/new" className="button-primary">+ Добави продукт</Link>
       </div>
+
+      <AdminNavigation />
 
       <div className="mb-5 text-xs font-semibold uppercase tracking-[.14em] text-[#8b8378]">{products.length} продукта в каталога</div>
 
