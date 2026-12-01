@@ -7,7 +7,7 @@ Online fashion store built with Next.js 16, React, Prisma and PostgreSQL.
 Requirements: Node.js 22+ and PostgreSQL.
 
 ```bash
-npm ci
+npm install
 cp .env.example .env.local
 npx prisma migrate deploy
 npm run dev
