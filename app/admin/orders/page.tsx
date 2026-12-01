@@ -1,7 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import OrderStatus from "@/components/OrderStatus";
 import DeleteOrder from "@/components/DeleteOrder";
-import AdminLogout from "@/components/AdminLogout";
 import AdminNavigation from "@/components/AdminNavigation";
 import OrdersFilter from "@/components/OrdersFilter";
 
@@ -56,7 +55,6 @@ export default async function OrdersPage({ searchParams }: Props) {
           <h1 className="admin-title">Администрация</h1>
           <p className="mt-2 text-sm text-[#777168]">Преглед и обработка на клиентските поръчки.</p>
         </div>
-        <AdminLogout />
       </div>
 
       <AdminNavigation />
