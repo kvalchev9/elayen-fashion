@@ -20,6 +20,7 @@ export default function Navbar() {
   const { cart } = useCart();
   const { wishlist } = useWishlist();
   const [isAdmin, setIsAdmin] = useState(false);
+  const [unreadOrders, setUnreadOrders] = useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -30,6 +31,32 @@ export default function Navbar() {
       .catch(() => setIsAdmin(false));
   }, []);
 
+  useEffect(() => {
+    if (!isAdmin) {
+      setUnreadOrders(0);
+      return;
+    }
+
+    let active = true;
+    const loadUnreadOrders = async () => {
+      try {
+        const response = await fetch("/api/admin/orders/notifications", { cache: "no-store" });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (active) setUnreadOrders(Number.isSafeInteger(data.count) ? data.count : 0);
+      } catch {
+        // Keep the last known count if the network is temporarily unavailable.
+      }
+    };
+
+    loadUnreadOrders();
+    const interval = window.setInterval(loadUnreadOrders, 10000);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+    };
+  }, [isAdmin]);
+
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   async function handleLogout() {
@@ -39,12 +66,31 @@ export default function Navbar() {
       const response = await fetch("/api/admin/logout", { method: "POST" });
       if (!response.ok) throw new Error("Неуспешен изход");
       setIsAdmin(false);
+      setUnreadOrders(0);
       setMobileOpen(false);
       router.replace("/");
       router.refresh();
     } catch {
       setLoggingOut(false);
     }
+  }
+
+  function OrdersLink({ mobile = false }: { mobile?: boolean }) {
+    return (
+      <Link
+        href="/admin/orders"
+        onClick={mobile ? () => setMobileOpen(false) : undefined}
+        className={mobile ? "flex items-center justify-between px-4 py-3" : "inline-flex items-center gap-1.5"}
+        aria-label={unreadOrders > 0 ? `Поръчки, ${unreadOrders} непрегледани нови` : "Поръчки"}
+      >
+        <span>Поръчки</span>
+        {unreadOrders > 0 && (
+          <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold leading-none text-white shadow-sm" aria-label={`${unreadOrders} непрегледани поръчки`}>
+            {unreadOrders > 99 ? "99+" : unreadOrders}
+          </span>
+        )}
+      </Link>
+    );
   }
 
   return (
@@ -68,7 +114,7 @@ export default function Navbar() {
             <>
               <Link href="/admin/products">Продукти</Link>
               <Link href="/admin/products/new">Добави</Link>
-              <Link href="/admin/orders">Поръчки</Link>
+              <OrdersLink />
             </>
           )}
         </nav>
@@ -112,7 +158,7 @@ export default function Navbar() {
             <>
               <Link href="/admin/products" onClick={() => setMobileOpen(false)}>Продукти</Link>
               <Link href="/admin/products/new" onClick={() => setMobileOpen(false)}>Добави</Link>
-              <Link href="/admin/orders" onClick={() => setMobileOpen(false)}>Поръчки</Link>
+              <OrdersLink mobile />
               <button type="button" onClick={handleLogout} disabled={loggingOut} className="flex items-center gap-2 px-4 py-3 text-left font-semibold">
                 <LogOut size={16} /> {loggingOut ? "Изход..." : "Изход от администрацията"}
               </button>
