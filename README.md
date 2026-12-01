@@ -25,8 +25,6 @@ Set these in Vercel Project Settings → Environment Variables. Use different da
 | `ADMIN_PASSWORD` | Yes | Strong admin login password |
 | `ADMIN_SESSION_SECRET` | Yes | Random secret, at least 32 characters, used to sign admin sessions |
 | `BLOB_READ_WRITE_TOKEN` | Yes | Vercel Blob token for product photos |
-| 
-| 
 | `EMAIL_USER` | Yes for email | Store mailbox / SMTP username and notification recipient |
 | `EMAIL_PASS` | Yes for email | Mailbox password or provider app password |
 | `SMTP_HOST` | Optional | Defaults to `mail.elayen.eu` |
