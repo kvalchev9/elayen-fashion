@@ -9,6 +9,7 @@ export default function CheckoutPage() {
   const [success, setSuccess] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [emailNotice, setEmailNotice] = useState("");
 
   const [form, setForm] = useState({
     name: "",
@@ -56,6 +57,11 @@ export default function CheckoutPage() {
       }
 
       clearCart();
+      setEmailNotice(
+        data.emails?.confirmationSent
+          ? `Изпратихме потвърждение на ${form.email}. Проверете и папка „Спам“, ако не го виждате.`
+          : `Поръчката е записана успешно, но потвърждението по имейл временно не беше изпратено. Номер на поръчката: #${data.order?.id ?? ""}.`
+      );
       setSuccess(true);
     } catch (submitError) {
       setError(
@@ -73,8 +79,7 @@ export default function CheckoutPage() {
       <main className="mx-auto max-w-4xl px-8 py-20 text-center">
         <h1 className="text-4xl font-bold">Благодарим за поръчката!</h1>
         <p className="mt-6 text-gray-500">
-          Поръчката е записана успешно. Изпратихме потвърждение на посочения имейл
-          адрес. Ако не го виждате, проверете и папка „Спам“.
+          Поръчката е записана успешно. {emailNotice}
         </p>
         <Link
           href="/products"
