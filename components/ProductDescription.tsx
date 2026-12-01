@@ -1,7 +1,11 @@
-type Props = { description: string };
+type Props = { description: string | null };
 
 export default function ProductDescription({ description }: Props) {
-  const parts = description
+  const normalizedDescription = description?.trim() ?? "";
+
+  if (!normalizedDescription) return null;
+
+  const parts = normalizedDescription
     .split("•")
     .map((part) => part.trim())
     .filter(Boolean);
