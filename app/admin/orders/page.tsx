@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import OrderStatus from "@/components/OrderStatus";
 import DeleteOrder from "@/components/DeleteOrder";
 import AdminLogout from "@/components/AdminLogout";
+import AdminNavigation from "@/components/AdminNavigation";
 import OrdersFilter from "@/components/OrdersFilter";
 
 type Props = {
@@ -57,6 +58,8 @@ export default async function OrdersPage({ searchParams }: Props) {
         </div>
         <AdminLogout />
       </div>
+
+      <AdminNavigation />
 
       <section className="admin-stats" aria-label="Обобщение на поръчките">
         {stats.map((stat) => (
