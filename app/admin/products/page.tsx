@@ -42,10 +42,10 @@ export default async function ProductsPage() {
                     <h2 className="text-xl font-semibold">{product.name}</h2>
                     <p className="mt-1 text-sm">{product.category}</p>
                   </div>
-                  <p className="text-lg font-semibold text-[#282620]">{product.price.toFixed(2)} €</p>
+                  <div className="text-right"><p className="text-lg font-semibold text-[#282620]">{product.price.toFixed(2)} €</p>{product.oldPrice !== null && <p className="text-sm text-[#999187] line-through">{product.oldPrice.toFixed(2)} €</p>}</div>
                 </div>
                 <div className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
-                  <p>Наличност: <strong>{product.stock} бр.</strong></p>
+                  <p>Наличност: <strong>{product.stock} бр.</strong> {product.stock === 0 ? <span className="ml-2 text-xs font-bold uppercase text-red-700">Изчерпан</span> : product.stock <= 5 ? <span className="ml-2 text-xs font-bold uppercase text-amber-700">Ниска наличност</span> : <span className="ml-2 text-xs font-bold uppercase text-emerald-700">В наличност</span>}</p>
                   <p>Размери: {product.sizes}</p>
                   <p>Цветове: {product.colors}</p>
                 </div>
