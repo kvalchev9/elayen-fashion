@@ -1,94 +1,39 @@
 import { prisma } from "@/lib/prisma";
 import EditProductForm from "@/components/EditProductForm";
+import AdminNavigation from "@/components/AdminNavigation";
 import { notFound } from "next/navigation";
 
+type Props = { params: Promise<{ id: string }> };
 
-type Props = {
-  params: Promise<{
-    id: string;
-  }>;
-};
-
-
-
-export default async function EditProductPage({
-  params,
-}: Props) {
-
-
+export default async function EditProductPage({ params }: Props) {
   const { id } = await params;
-
-
-
-  const product = await prisma.product.findUnique({
-
-    where: {
-
-      id: Number(id),
-
-    },
-
-  });
-
-
-
-
-
-  if (!product) {
-
-    notFound();
-
-  }
-
-
-
-
-
+  const product = await prisma.product.findUnique({ where: { id: Number(id) } });
+  if (!product) notFound();
 
   return (
-
-    <main className="mx-auto max-w-xl px-8 py-16">
-
-
-      <h1 className="mb-8 text-4xl font-bold text-white">
-        Редактирай продукт
-      </h1>
-
-
-
-
-
-      <EditProductForm
-
-        product={{
-
+    <main className="admin-shell">
+      <div className="admin-heading">
+        <div>
+          <p className="admin-eyebrow">ELAYEN · Каталог</p>
+          <h1 className="admin-title">Редактирай артикул</h1>
+          <p className="mt-2 text-sm text-[#777168]">Промени данните, цената, наличността или снимката.</p>
+        </div>
+      </div>
+      <AdminNavigation />
+      <div className="admin-form-card">
+        <EditProductForm product={{
           id: product.id,
-
           name: product.name,
-
           price: product.price,
-
           oldPrice: product.oldPrice ?? null,
-
           stock: product.stock,
-
           category: product.category,
-
           image: product.image,
-
           sizes: product.sizes,
-
           colors: product.colors,
-
           description: product.description,
-
-        }}
-
-      />
-
-
+        }} />
+      </div>
     </main>
-
   );
-
 }
