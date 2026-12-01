@@ -1,6 +1,6 @@
 import { after, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { ORDER_FROM_EMAIL, ORDER_NOTIFICATION_EMAIL, SUPPORT_EMAIL, transporter } from "@/lib/mail";
+import { ORDER_FROM_EMAIL, ORDER_NOTIFICATION_EMAIL, SUPPORT_EMAIL, mailConfigStatus, transporter } from "@/lib/mail";
 
 function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
@@ -131,7 +131,20 @@ export async function POST(request: Request) {
 
     // Email delivery runs after the HTTP response, so SMTP latency cannot hold checkout open.
     after(async () => {
+      console.info("ORDER_EMAIL_CONFIG", mailConfigStatus);
       try {
+        if (!mailConfigStatus.effectiveUserPresent || !mailConfigStatus.effectivePassPresent) {
+          console.error("ORDER_EMAIL_CONFIG_MISSING_CREDENTIALS", {
+            effectiveUserPresent: mailConfigStatus.effectiveUserPresent,
+            effectivePassPresent: mailConfigStatus.effectivePassPresent,
+            smtpUserPresent: mailConfigStatus.smtpUserPresent,
+            smtpPassPresent: mailConfigStatus.smtpPassPresent,
+            emailUserFallbackPresent: mailConfigStatus.emailUserFallbackPresent,
+            emailPassFallbackPresent: mailConfigStatus.emailPassFallbackPresent,
+          });
+          return;
+        }
+
         const productLines = JSON.parse(order.products) as Array<{
           name: string; quantity: number; size: string; color: string; price: number;
         }>;
