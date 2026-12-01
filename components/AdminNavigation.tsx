@@ -8,6 +8,7 @@ const items = [
   { href: "/admin/orders", label: "Поръчки" },
   { href: "/admin/products", label: "Продукти" },
   { href: "/admin/products/new", label: "Добави артикул" },
+  { href: "/admin/customers", label: "Клиенти" },
 ];
 
 export default function AdminNavigation() {
@@ -32,7 +33,9 @@ export default function AdminNavigation() {
         {items.map((item) => {
           const active = item.href === "/admin/products"
             ? pathname === item.href || pathname.includes("/edit")
-            : pathname === item.href;
+            : item.href === "/admin/customers"
+              ? pathname === item.href
+              : pathname === item.href;
 
           return (
             <Link
