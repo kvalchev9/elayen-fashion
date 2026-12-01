@@ -10,8 +10,11 @@ Add these two secrets (use the values from the Vercel project's Production envir
 
 - `BACKUP_DATABASE_URL`: the production `DATABASE_URL` connection string.
 - `BACKUP_BLOB_READ_WRITE_TOKEN`: the Vercel Blob read-write token for the ELAYEN image store.
+- `BACKUP_ENCRYPTION_KEY`: a long, unique passphrase generated and saved in a password manager. The archive is encrypted with GPG AES-256 before upload.
 
-Do not paste either value into chat, issues, or source files.
+This repository is public. **Never upload an unencrypted database dump or archive here.** The workflow uploads only the encrypted `.gpg` archive. Keep the encryption passphrase safe: without it, the backup cannot be restored.
+
+Do not paste any of these values into chat, issues, or source files.
 
 ## Run and restore
 
