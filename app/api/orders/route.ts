@@ -113,30 +113,40 @@ export async function POST(req: Request) {
       }
     }
 
-    const order = await prisma.$transaction(async (tx) => {
+    const transactionResult = await prisma.$transaction(async (tx) => {
+      const confirmedProducts: OrderProduct[] = [];
+      let calculatedTotal = 0;
+
       for (const item of products) {
-        const updated = await tx.product.updateMany({
-          where: {
-            id: Number(item.id),
-            stock: { gte: Number(item.quantity) },
-          },
-          data: { stock: { decrement: Number(item.quantity) } },
+        const product = await tx.product.findUnique({
+          where: { id: Number(item.id) },
         });
 
-        if (updated.count !== 1) {
-          const product = await tx.product.findUnique({
-            where: { id: Number(item.id) },
-            select: { name: true },
-          });
+        if (!product || product.stock < Number(item.quantity)) {
           throw new Error(
             product
               ? `Няма достатъчна наличност за ${product.name}`
               : "Продуктът вече не е наличен."
           );
         }
+
+        await tx.product.update({
+          where: { id: product.id },
+          data: { stock: { decrement: Number(item.quantity) } },
+        });
+
+        confirmedProducts.push({
+          id: product.id,
+          name: product.name,
+          price: product.price,
+          quantity: Number(item.quantity),
+          size: item.size,
+          color: item.color,
+        });
+        calculatedTotal += product.price * Number(item.quantity);
       }
 
-      return tx.order.create({
+      const order = await tx.order.create({
         data: {
           name: String(body.name).trim(),
           email: String(body.email).trim(),
@@ -145,11 +155,16 @@ export async function POST(req: Request) {
           address: String(body.address).trim(),
           courier: String(body.courier || ""),
           deliveryType: String(body.deliveryType || ""),
-          products: JSON.stringify(products),
-          total: Number(body.total),
+          products: JSON.stringify(confirmedProducts),
+          total: Number(calculatedTotal.toFixed(2)),
         },
       });
+
+      return { order, products: confirmedProducts };
     });
+
+    const { order } = transactionResult;
+    const confirmedProducts = transactionResult.products;
 
     const emailOrder = {
       id: order.id,
@@ -161,60 +176,5 @@ export async function POST(req: Request) {
       courier: order.courier,
       deliveryType: order.deliveryType,
       total: order.total,
-      products,
+      products: confirmedProducts,
     };
-    const html = orderHtml(emailOrder);
-
-    const emailResults = await Promise.allSettled([
-      transporter.sendMail({
-        from: mailFrom,
-        to: orderNotificationAddress,
-        replyTo: order.email,
-        subject: `Нова поръчка #${order.id} от ELAYEN`,
-        html,
-      }),
-      transporter.sendMail({
-        from: mailFrom,
-        to: order.email,
-        subject: `Потвърждение на поръчка #${order.id} — ELAYEN`,
-        html,
-      }),
-    ]);
-
-    const notificationSent = emailResults[0].status === "fulfilled";
-    const confirmationSent = emailResults[1].status === "fulfilled";
-
-    if (!notificationSent || !confirmationSent) {
-      console.error("Order email delivery failed", {
-        orderId: order.id,
-        notificationSent,
-        confirmationSent,
-        errors: emailResults
-          .filter((result) => result.status === "rejected")
-          .map((result) =>
-            result.status === "rejected"
-              ? String(result.reason)
-              : undefined
-          ),
-      });
-    }
-
-    return NextResponse.json({
-      success: true,
-      order,
-      emails: {
-        notificationSent,
-        confirmationSent,
-      },
-    });
-  } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Възникна неочаквана грешка.";
-    console.error("ORDER ERROR:", error);
-
-    return NextResponse.json(
-      { success: false, error: message },
-      { status: 500 }
-    );
-  }
-}
