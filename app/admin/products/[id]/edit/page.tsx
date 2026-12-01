@@ -7,7 +7,10 @@ type Props = { params: Promise<{ id: string }> };
 
 export default async function EditProductPage({ params }: Props) {
   const { id } = await params;
-  const product = await prisma.product.findUnique({ where: { id: Number(id) } });
+  const product = await prisma.product.findUnique({
+    where: { id: Number(id) },
+    include: { images: { orderBy: { sortOrder: "asc" } } },
+  });
   if (!product) notFound();
 
   return (
@@ -16,7 +19,7 @@ export default async function EditProductPage({ params }: Props) {
         <div>
           <p className="admin-eyebrow">ELAYEN · Каталог</p>
           <h1 className="admin-title">Редактирай артикул</h1>
-          <p className="mt-2 text-sm text-[#777168]">Промени данните, цената, наличността или снимката.</p>
+          <p className="mt-2 text-sm text-[#777168]">Промени данните, цената, наличността или снимките.</p>
         </div>
       </div>
       <AdminNavigation />
@@ -29,6 +32,7 @@ export default async function EditProductPage({ params }: Props) {
           stock: product.stock,
           category: product.category,
           image: product.image,
+          images: product.images.map((item) => item.url),
           sizes: product.sizes,
           colors: product.colors,
           description: product.description,
