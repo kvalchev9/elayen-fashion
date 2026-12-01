@@ -142,6 +142,8 @@ export default async function OrdersPage({ searchParams }: Props) {
                   </div>
                 </div>
 
+                <AdminOrderNotes orderId={order.id} />
+
                 <div className="mt-5 flex justify-end">
                   <DeleteOrder id={order.id} />
                 </div>
