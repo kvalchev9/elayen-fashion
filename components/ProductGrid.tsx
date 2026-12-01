@@ -9,6 +9,7 @@ type Product = {
   image: string;
   category: string;
   description: string | null;
+  stock: number;
   createdAt: Date;
 };
 
@@ -58,6 +59,7 @@ export default function ProductGrid({
           oldPrice={product.oldPrice}
 
           image={product.image}
+          stock={product.stock}
 
         />
 
