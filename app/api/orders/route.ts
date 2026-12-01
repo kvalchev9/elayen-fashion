@@ -19,6 +19,159 @@ function escapeHtml(value: string): string {
   });
 }
 
+type EmailProduct = {
+  name: string;
+  quantity: number;
+  size: string;
+  color: string;
+  price: number;
+};
+
+function renderOrderEmail({
+  orderId,
+  customerName,
+  customerEmail,
+  phone,
+  city,
+  address,
+  courier,
+  deliveryType,
+  products,
+  total,
+  isCustomer,
+}: {
+  orderId: number;
+  customerName: string;
+  customerEmail: string;
+  phone: string;
+  city: string;
+  address: string;
+  courier: string;
+  deliveryType: string;
+  products: EmailProduct[];
+  total: number;
+  isCustomer: boolean;
+}) {
+  const productRows = products.map((item) => {
+    const variants = [
+      item.size ? "Размер: " + escapeHtml(item.size) : "",
+      item.color ? "Цвят: " + escapeHtml(item.color) : "",
+    ].filter(Boolean).join(" &nbsp;·&nbsp; ");
+
+    return `
+      <tr>
+        <td style="padding:18px 0;border-bottom:1px solid #eee9e2;font-family:Arial,sans-serif;">
+          <div style="font-size:14px;font-weight:600;color:#242321;">${escapeHtml(item.name)}</div>
+          <div style="font-size:12px;line-height:20px;color:#77736d;margin-top:5px;">${variants}</div>
+          <div style="font-size:12px;color:#77736d;margin-top:4px;">Количество: ${item.quantity}</div>
+        </td>
+        <td align="right" valign="top" style="padding:18px 0;border-bottom:1px solid #eee9e2;white-space:nowrap;font-family:Arial,sans-serif;font-size:14px;font-weight:600;color:#242321;">
+          ${(item.price * item.quantity).toFixed(2)} €
+        </td>
+      </tr>`;
+  }).join("");
+
+  const greeting = isCustomer
+    ? "Здравейте, " + escapeHtml(customerName) + "!"
+    : "Получена е нова поръчка от онлайн магазина.";
+  const headline = isCustomer ? "Благодарим Ви за поръчката!" : "Нова поръчка";
+  const intro = isCustomer
+    ? "Поръчката Ви е приета успешно и вече е регистрирана в системата ни. По-долу ще откриете обобщение на избраните артикули и данните за доставка."
+    : "В системата е регистрирана нова клиентска поръчка. Детайлите са представени по-долу.";
+  const footerNote = isCustomer
+    ? "Ще се свържем с Вас при необходимост от уточнение. Благодарим, че избрахте ELAYEN."
+    : "Това е автоматично известие за нова поръчка от ELAYEN.";
+
+  return `<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>${headline} · ELAYEN</title>
+</head>
+<body style="margin:0;padding:0;background:#f5f3ef;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">Поръчка №${orderId} · ELAYEN</div>
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#f5f3ef;">
+    <tr>
+      <td align="center" style="padding:36px 14px;">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="width:100%;max-width:600px;background:#ffffff;">
+          <tr>
+            <td align="center" style="padding:34px 28px 27px;border-bottom:1px solid #eee9e2;">
+              <div style="font-family:Georgia,'Times New Roman',serif;font-size:31px;line-height:36px;letter-spacing:7px;font-weight:600;color:#20201e;">ELAYEN</div>
+              <div style="font-family:Arial,sans-serif;font-size:9px;letter-spacing:3px;color:#89847c;margin-top:8px;">CONTEMPORARY STYLE</div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:38px 38px 14px;font-family:Arial,sans-serif;color:#292824;">
+              <div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#9a8b76;margin-bottom:14px;">${isCustomer ? "ПОТВЪРЖДЕНИЕ НА ПОРЪЧКА" : "ИЗВЕСТИЕ ЗА НОВА ПОРЪЧКА"}</div>
+              <h1 style="margin:0 0 15px;font-family:Georgia,'Times New Roman',serif;font-size:27px;line-height:35px;font-weight:400;color:#242321;">${headline}</h1>
+              <p style="margin:0 0 12px;font-size:14px;line-height:23px;color:#55514b;">${greeting}</p>
+              <p style="margin:0;font-size:14px;line-height:23px;color:#6d6861;">${intro}</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:22px 38px 8px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f7f5f1;">
+                <tr>
+                  <td style="padding:17px 20px;">
+                    <div style="font-family:Arial,sans-serif;font-size:10px;letter-spacing:1.5px;color:#8b8378;text-transform:uppercase;">НОМЕР НА ПОРЪЧКА</div>
+                    <div style="font-family:Georgia,'Times New Roman',serif;font-size:25px;color:#242321;margin-top:5px;">#${orderId}</div>
+                  </td>
+                  <td align="right" style="padding:17px 20px;">
+                    <div style="font-family:Arial,sans-serif;font-size:10px;letter-spacing:1.5px;color:#8b8378;text-transform:uppercase;">СТАТУС</div>
+                    <div style="font-family:Arial,sans-serif;font-size:13px;font-weight:600;color:#53634d;margin-top:9px;">Приета</div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:27px 38px 0;">
+              <h2 style="margin:0 0 8px;font-family:Georgia,'Times New Roman',serif;font-size:19px;font-weight:400;color:#242321;">Вашата поръчка</h2>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                ${productRows}
+                <tr>
+                  <td style="padding:20px 0 8px;font-family:Arial,sans-serif;font-size:14px;font-weight:600;color:#242321;">Обща сума</td>
+                  <td align="right" style="padding:20px 0 8px;font-family:Arial,sans-serif;font-size:19px;font-weight:700;color:#242321;white-space:nowrap;">${total.toFixed(2)} €</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:27px 38px 0;">
+              <h2 style="margin:0 0 15px;font-family:Georgia,'Times New Roman',serif;font-size:19px;font-weight:400;color:#242321;">Данни за доставка</h2>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #eee9e2;">
+                <tr><td style="padding:11px 0;border-bottom:1px solid #eee9e2;font-family:Arial,sans-serif;font-size:12px;color:#89847c;width:36%;">Получател</td><td style="padding:11px 0;border-bottom:1px solid #eee9e2;font-family:Arial,sans-serif;font-size:13px;color:#34322e;">${escapeHtml(customerName)}</td></tr>
+                <tr><td style="padding:11px 0;border-bottom:1px solid #eee9e2;font-family:Arial,sans-serif;font-size:12px;color:#89847c;">Телефон</td><td style="padding:11px 0;border-bottom:1px solid #eee9e2;font-family:Arial,sans-serif;font-size:13px;color:#34322e;">${escapeHtml(phone)}</td></tr>
+                ${customerEmail ? `<tr><td style="padding:11px 0;border-bottom:1px solid #eee9e2;font-family:Arial,sans-serif;font-size:12px;color:#89847c;">Имейл</td><td style="padding:11px 0;border-bottom:1px solid #eee9e2;font-family:Arial,sans-serif;font-size:13px;color:#34322e;word-break:break-word;">${escapeHtml(customerEmail)}</td></tr>` : ""}
+                <tr><td style="padding:11px 0;border-bottom:1px solid #eee9e2;font-family:Arial,sans-serif;font-size:12px;color:#89847c;">Град</td><td style="padding:11px 0;border-bottom:1px solid #eee9e2;font-family:Arial,sans-serif;font-size:13px;color:#34322e;">${escapeHtml(city)}</td></tr>
+                <tr><td style="padding:11px 0;border-bottom:1px solid #eee9e2;font-family:Arial,sans-serif;font-size:12px;color:#89847c;">Адрес / офис</td><td style="padding:11px 0;border-bottom:1px solid #eee9e2;font-family:Arial,sans-serif;font-size:13px;color:#34322e;">${escapeHtml(address)}</td></tr>
+                <tr><td style="padding:11px 0;border-bottom:1px solid #eee9e2;font-family:Arial,sans-serif;font-size:12px;color:#89847c;">Доставка</td><td style="padding:11px 0;border-bottom:1px solid #eee9e2;font-family:Arial,sans-serif;font-size:13px;color:#34322e;">${escapeHtml(courier)} · ${escapeHtml(deliveryType)}</td></tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px 38px 34px;font-family:Arial,sans-serif;">
+              <p style="margin:0;font-size:13px;line-height:22px;color:#6d6861;">${footerNote}</p>
+              <p style="margin:17px 0 0;font-size:13px;color:#34322e;">С уважение,<br><strong>Екипът на ELAYEN</strong></p>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:23px 25px;background:#242321;">
+              <div style="font-family:Georgia,'Times New Roman',serif;font-size:17px;letter-spacing:4px;color:#ffffff;">ELAYEN</div>
+              <div style="font-family:Arial,sans-serif;font-size:10px;line-height:18px;color:#c9c4bb;margin-top:9px;">Стилът е в детайлите.</div>
+              <div style="font-family:Arial,sans-serif;font-size:10px;color:#a9a39a;margin-top:8px;">Това е автоматично съобщение. Моля, не отговаряйте директно на този имейл.</div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
 export async function POST(request: Request) {
   try {
     const body = await request.json() as Record<string, unknown>;
@@ -145,29 +298,19 @@ export async function POST(request: Request) {
           return;
         }
 
-        const productLines = JSON.parse(order.products) as Array<{
-          name: string; quantity: number; size: string; color: string; price: number;
-        }>;
-        const productHtml = productLines.map((item) => {
-          const variant = [
-            item.size && "Размер: " + escapeHtml(item.size),
-            item.color && "Цвят: " + escapeHtml(item.color),
-          ].filter(Boolean).join(" · ");
-          return "<li>" + escapeHtml(item.name) + " × " + item.quantity +
-            " — " + (item.price * item.quantity).toFixed(2) + " €" +
-            (variant ? "<br>" + variant : "") + "</li>";
-        }).join("");
-
-        const details = [
-          "<p><b>Клиент:</b> " + escapeHtml(order.name) + "</p>",
-          "<p><b>Телефон:</b> " + escapeHtml(order.phone) + "</p>",
-          "<p><b>Email:</b> " + escapeHtml(order.email || "-") + "</p>",
-          "<p><b>Град:</b> " + escapeHtml(order.city) + "</p>",
-          "<p><b>Адрес:</b> " + escapeHtml(order.address) + "</p>",
-          "<p><b>Куриер:</b> " + escapeHtml(order.courier) + " · " + escapeHtml(order.deliveryType) + "</p>",
-          "<h3>Продукти</h3><ul>" + productHtml + "</ul>",
-          "<h3>Общо: " + order.total.toFixed(2) + " €</h3>",
-        ].join("");
+        const productLines = JSON.parse(order.products) as EmailProduct[];
+        const emailData = {
+          orderId: order.id,
+          customerName: order.name,
+          customerEmail: order.email,
+          phone: order.phone,
+          city: order.city,
+          address: order.address,
+          courier: order.courier,
+          deliveryType: order.deliveryType,
+          products: productLines,
+          total: order.total,
+        };
 
         const messages = [
           transporter.sendMail({
@@ -175,7 +318,7 @@ export async function POST(request: Request) {
             to: ORDER_NOTIFICATION_EMAIL,
             replyTo: SUPPORT_EMAIL,
             subject: "Нова поръчка от ELAYEN #" + order.id,
-            html: "<h2>Нова поръчка #" + order.id + "</h2>" + details,
+            html: renderOrderEmail({ ...emailData, isCustomer: false }),
           }),
         ];
 
@@ -185,8 +328,7 @@ export async function POST(request: Request) {
             to: order.email,
             replyTo: SUPPORT_EMAIL,
             subject: "Потвърждение на поръчка от ELAYEN #" + order.id,
-            html: "<h2>Благодарим за поръчката!</h2><p>Поръчка №" + order.id +
-              " е приета успешно.</p>" + details,
+            html: renderOrderEmail({ ...emailData, isCustomer: true }),
           }));
         }
 
