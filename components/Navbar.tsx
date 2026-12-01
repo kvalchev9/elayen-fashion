@@ -20,6 +20,7 @@ export default function Navbar() {
   const { cart } = useCart();
   const { wishlist } = useWishlist();
   const [isAdmin, setIsAdmin] = useState(false);
+  const [customer, setCustomer] = useState<{name:string}|null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -28,9 +29,18 @@ export default function Navbar() {
       .then((res) => res.json())
       .then((data) => setIsAdmin(Boolean(data.isAdmin)))
       .catch(() => setIsAdmin(false));
+    fetch("/api/customer/me", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => setCustomer(data.customer || null))
+      .catch(() => setCustomer(null));
   }, []);
 
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+  async function handleCustomerLogout() {
+    await fetch("/api/customer/logout", { method: "POST" });
+    setCustomer(null); setMobileOpen(false); router.replace("/"); router.refresh();
+  }
 
   async function handleLogout() {
     if (loggingOut) return;
@@ -99,8 +109,13 @@ export default function Navbar() {
                 <span>{loggingOut ? "Изход..." : "Изход"}</span>
               </button>
             </div>
+          ) : customer ? (
+            <div className="flex items-center gap-2 pl-2">
+              <Link href="/account" className="hidden text-xs font-semibold sm:inline-flex">Профил</Link>
+              <button type="button" onClick={handleCustomerLogout} className="inline-flex items-center gap-1.5 rounded-lg border border-[#d8d0c4] px-3 py-2 text-xs font-semibold hover:bg-[#24231f] hover:text-white" aria-label="Изход от профила"><LogOut size={15}/><span>Изход</span></button>
+            </div>
           ) : (
-            <Link href="/admin/login" className="nav-icon" aria-label="Администрация"><User size={19} /></Link>
+            <Link href="/account/login" className="nav-icon" aria-label="Вход в клиентски профил"><User size={19} /></Link>
           )}
         </div>
       </div>
