@@ -11,50 +11,45 @@ type ProductInput = {
   sizes: string;
   colors: string;
   image: string;
+  images: string[];
   description: string;
 };
+
+function validImageUrl(value: unknown): value is string {
+  if (typeof value !== "string" || !value.trim() || value.length > 2_000) return false;
+  const image = value.trim();
+  if (image.startsWith("/")) return true;
+  try {
+    return new URL(image).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
 
 function parseProductInput(value: unknown): ProductInput | null {
   if (typeof value !== "object" || value === null) return null;
   const body = value as Record<string, unknown>;
-
   const name = typeof body.name === "string" ? body.name.trim() : "";
   const category = typeof body.category === "string" ? body.category.trim() : "";
-  const image = typeof body.image === "string" ? body.image.trim() : "";
   const sizes = typeof body.sizes === "string" ? body.sizes.trim() : "";
   const colors = typeof body.colors === "string" ? body.colors.trim() : "";
-  const description =
-    typeof body.description === "string" ? body.description.trim() : "";
-
+  const description = typeof body.description === "string" ? body.description.trim() : "";
   const price = Number(body.price);
-  const oldPrice =
-    body.oldPrice === null || body.oldPrice === undefined || body.oldPrice === ""
-      ? null
-      : Number(body.oldPrice);
+  const oldPrice = body.oldPrice === null || body.oldPrice === undefined || body.oldPrice === "" ? null : Number(body.oldPrice);
   const stock = Number(body.stock);
+  const rawImages = Array.isArray(body.images) ? body.images : [body.image];
+  const images = rawImages.filter((item): item is string => typeof item === "string").map((item) => item.trim());
 
   if (
-    !name || name.length > 160 ||
-    !category || category.length > 100 ||
-    !image || image.length > 2_000 ||
+    !name || name.length > 160 || !category || category.length > 100 ||
+    images.length < 1 || images.length > 20 || images.some((item) => !validImageUrl(item)) ||
     !Number.isFinite(price) || price < 0 || price > 1_000_000 ||
     (oldPrice !== null && (!Number.isFinite(oldPrice) || oldPrice < 0 || oldPrice > 1_000_000)) ||
     !Number.isSafeInteger(stock) || stock < 0 || stock > 1_000_000 ||
     sizes.length > 500 || colors.length > 500 || description.length > 5_000
-  ) {
-    return null;
-  }
+  ) return null;
 
-  if (!image.startsWith("/") && !image.startsWith("data:image/")) {
-    try {
-      const parsed = new URL(image);
-      if (parsed.protocol !== "https:") return null;
-    } catch {
-      return null;
-    }
-  }
-
-  return { name, price, oldPrice, stock, category, sizes, colors, image, description };
+  return { name, price, oldPrice, stock, category, sizes, colors, image: images[0], images, description };
 }
 
 export async function POST(request: Request) {
@@ -71,11 +66,25 @@ export async function POST(request: Request) {
 
   const data = parseProductInput(body);
   if (!data) {
-    return NextResponse.json({ success: false, error: "Провери полетата на продукта" }, { status: 400 });
+    return NextResponse.json({ success: false, error: "Провери полетата на продукта и добави поне една валидна снимка" }, { status: 400 });
   }
 
   try {
-    const product = await prisma.product.create({ data });
+    const product = await prisma.product.create({
+      data: {
+        name: data.name,
+        price: data.price,
+        oldPrice: data.oldPrice,
+        stock: data.stock,
+        category: data.category,
+        sizes: data.sizes,
+        colors: data.colors,
+        description: data.description,
+        image: data.image,
+        images: { create: data.images.map((url, sortOrder) => ({ url, sortOrder })) },
+      },
+      include: { images: { orderBy: { sortOrder: "asc" } } },
+    });
     return NextResponse.json({ success: true, product }, { status: 201 });
   } catch (error) {
     console.error("PRODUCT_CREATE_ERROR", error);
@@ -86,7 +95,7 @@ export async function POST(request: Request) {
 export async function GET() {
   const products = await prisma.product.findMany({
     orderBy: { createdAt: "desc" },
+    include: { images: { orderBy: { sortOrder: "asc" } } },
   });
-
   return NextResponse.json(products);
 }
