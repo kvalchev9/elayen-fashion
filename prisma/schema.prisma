@@ -8,13 +8,15 @@ datasource db {
 }
 
 model Customer {
-  id           Int      @id @default(autoincrement())
-  name         String
-  email        String   @unique
-  passwordHash String
-  createdAt    DateTime @default(now())
-  orders       Order[]
-  privateNotes OrderPrivateNote[]
+  id                Int      @id @default(autoincrement())
+  name              String
+  email             String   @unique
+  passwordHash      String
+  passwordResetHash String?  @unique
+  passwordResetExpiresAt DateTime?
+  createdAt         DateTime @default(now())
+  orders            Order[]
+  privateNotes      OrderPrivateNote[]
 }
 
 model Order {
@@ -37,13 +39,13 @@ model Order {
 }
 
 model OrderPrivateNote {
-  id        Int      @id @default(autoincrement())
-  orderId   Int
+  id         Int      @id @default(autoincrement())
+  orderId    Int
   customerId Int
-  body      String
-  createdAt DateTime @default(now())
-  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  customer  Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  body       String
+  createdAt  DateTime @default(now())
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
   @@index([orderId, createdAt])
 }
 
