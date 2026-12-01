@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { transporter } from "@/lib/mail";
 
@@ -129,26 +129,23 @@ export async function POST(request: Request) {
       });
     });
 
-    try {
-      const productLines = JSON.parse(order.products) as Array<{
-        name: string; quantity: number; size: string; color: string; price: number;
-      }>;
-      const productHtml = productLines.map((item) => {
-        const variant = [
-          item.size && "Размер: " + escapeHtml(item.size),
-          item.color && "Цвят: " + escapeHtml(item.color),
-        ].filter(Boolean).join(" · ");
-        return "<li>" + escapeHtml(item.name) + " × " + item.quantity +
-          " — " + (item.price * item.quantity).toFixed(2) + " €" +
-          (variant ? "<br>" + variant : "") + "</li>";
-      }).join("");
+    // Email delivery runs after the HTTP response, so SMTP latency cannot hold checkout open.
+    after(async () => {
+      try {
+        const productLines = JSON.parse(order.products) as Array<{
+          name: string; quantity: number; size: string; color: string; price: number;
+        }>;
+        const productHtml = productLines.map((item) => {
+          const variant = [
+            item.size && "Размер: " + escapeHtml(item.size),
+            item.color && "Цвят: " + escapeHtml(item.color),
+          ].filter(Boolean).join(" · ");
+          return "<li>" + escapeHtml(item.name) + " × " + item.quantity +
+            " — " + (item.price * item.quantity).toFixed(2) + " €" +
+            (variant ? "<br>" + variant : "") + "</li>";
+        }).join("");
 
-      await transporter.sendMail({
-        from: process.env.EMAIL_USER,
-        to: process.env.EMAIL_USER,
-        subject: "Нова поръчка от ELAYEN #" + order.id,
-        html: [
-          "<h2>Нова поръчка #" + order.id + "</h2>",
+        const details = [
           "<p><b>Клиент:</b> " + escapeHtml(order.name) + "</p>",
           "<p><b>Телефон:</b> " + escapeHtml(order.phone) + "</p>",
           "<p><b>Email:</b> " + escapeHtml(order.email || "-") + "</p>",
@@ -157,12 +154,37 @@ export async function POST(request: Request) {
           "<p><b>Куриер:</b> " + escapeHtml(order.courier) + " · " + escapeHtml(order.deliveryType) + "</p>",
           "<h3>Продукти</h3><ul>" + productHtml + "</ul>",
           "<h3>Общо: " + order.total.toFixed(2) + " €</h3>",
-        ].join(""),
-      });
-    } catch (mailError) {
-      // The order is already safely saved; mail delivery must not cause a duplicate retry.
-      console.error("ORDER_EMAIL_ERROR", mailError);
-    }
+        ].join("");
+
+        const messages = [
+          transporter.sendMail({
+            from: process.env.EMAIL_USER,
+            to: process.env.EMAIL_USER,
+            subject: "Нова поръчка от ELAYEN #" + order.id,
+            html: "<h2>Нова поръчка #" + order.id + "</h2>" + details,
+          }),
+        ];
+
+        if (order.email) {
+          messages.push(transporter.sendMail({
+            from: process.env.EMAIL_USER,
+            to: order.email,
+            subject: "Потвърждение на поръчка от ELAYEN #" + order.id,
+            html: "<h2>Благодарим за поръчката!</h2><p>Поръчка №" + order.id +
+              " е приета успешно.</p>" + details,
+          }));
+        }
+
+        const results = await Promise.allSettled(messages);
+        for (const result of results) {
+          if (result.status === "rejected") {
+            console.error("ORDER_EMAIL_ERROR", result.reason);
+          }
+        }
+      } catch (mailError) {
+        console.error("ORDER_EMAIL_ERROR", mailError);
+      }
+    });
 
     return NextResponse.json({
       success: true,
