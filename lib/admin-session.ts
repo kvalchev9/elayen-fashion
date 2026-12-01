@@ -39,7 +39,7 @@ export async function createAdminSession(): Promise<string> {
     encoder.encode(issuedAt),
   );
 
-  return \`\${issuedAt}.\${base64UrlEncode(new Uint8Array(signature))}\`;
+  return issuedAt + "." + base64UrlEncode(new Uint8Array(signature));
 }
 
 export async function verifyAdminSession(token?: string): Promise<boolean> {
@@ -76,7 +76,7 @@ export async function isAdminRequest(request: Request): Promise<boolean> {
   const cookie = cookieHeader
     .split(";")
     .map((part) => part.trim())
-    .find((part) => part.startsWith(\`\${SESSION_COOKIE}=\`));
+    .find((part) => part.startsWith(SESSION_COOKIE + "="));
 
   if (!cookie) return false;
 
