@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import AdminNavigation from "@/components/AdminNavigation";
 
 export default function NewProductPage() {
   const router = useRouter();
@@ -19,13 +21,10 @@ export default function NewProductPage() {
 
   async function uploadImage(): Promise<string> {
     if (!file) throw new Error("Добави снимка на продукта.");
-
     const data = new FormData();
     data.append("file", file);
-
     const response = await fetch("/api/upload", { method: "POST", body: data });
     const result = await response.json();
-
     if (!response.ok || !result.success || typeof result.url !== "string") {
       throw new Error(result.error || "Снимката не беше качена.");
     }
@@ -36,7 +35,6 @@ export default function NewProductPage() {
     event.preventDefault();
     setError("");
     setSaving(true);
-
     try {
       const imageUrl = await uploadImage();
       const response = await fetch("/api/products", {
@@ -51,11 +49,7 @@ export default function NewProductPage() {
         }),
       });
       const result = await response.json();
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.error || "Продуктът не беше записан.");
-      }
-
+      if (!response.ok || !result.success) throw new Error(result.error || "Продуктът не беше записан.");
       router.push("/admin/products");
       router.refresh();
     } catch (submitError) {
@@ -66,36 +60,38 @@ export default function NewProductPage() {
   }
 
   return (
-    <main className="mx-auto max-w-xl px-8 py-16">
-      <h1 className="mb-8 text-4xl font-bold">Добави продукт</h1>
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <input required placeholder="Име" className="w-full rounded border p-3 text-black"
-          value={form.name} onChange={(e) => update("name", e.target.value)} />
-        <input required placeholder="Цена (€)" type="number" min="0" step="0.01"
-          className="w-full rounded border p-3 text-black" value={form.price}
-          onChange={(e) => update("price", e.target.value)} />
-        <input placeholder="Стара цена (€)" type="number" min="0" step="0.01"
-          className="w-full rounded border p-3 text-black" value={form.oldPrice}
-          onChange={(e) => update("oldPrice", e.target.value)} />
-        <input required placeholder="Наличност" type="number" min="0" step="1"
-          className="w-full rounded border p-3 text-black" value={form.stock}
-          onChange={(e) => update("stock", e.target.value)} />
-        <input required placeholder="Категория" className="w-full rounded border p-3 text-black"
-          value={form.category} onChange={(e) => update("category", e.target.value)} />
-        <input placeholder="Размери (пример: S,M,L,XL)" className="w-full rounded border p-3 text-black"
-          value={form.sizes} onChange={(e) => update("sizes", e.target.value)} />
-        <input placeholder="Цветове (пример: Черен,Бял,Сив)" className="w-full rounded border p-3 text-black"
-          value={form.colors} onChange={(e) => update("colors", e.target.value)} />
-        <input required type="file" accept="image/jpeg,image/png,image/webp"
-          className="w-full rounded border p-3 text-white"
-          onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-        <p className="text-sm text-gray-500">JPG, PNG или WebP, до 5 MB.</p>
-        <textarea placeholder="Описание" className="w-full rounded border p-3 text-black"
-          value={form.description} onChange={(e) => update("description", e.target.value)} />
-        {error && <p role="alert" className="rounded border border-red-500 p-3 text-red-600">{error}</p>}
-        <button disabled={saving} className="w-full rounded bg-black p-3 text-white disabled:opacity-50">
-          {saving ? "Запазване..." : "Запази продукт"}
-        </button>
+    <main className="admin-shell">
+      <div className="admin-heading">
+        <div>
+          <p className="admin-eyebrow">ELAYEN · Каталог</p>
+          <h1 className="admin-title">Добави артикул</h1>
+          <p className="mt-2 text-sm text-[#777168]">Попълни информацията и качи основната снимка на продукта.</p>
+        </div>
+        <Link href="/admin/products" className="text-xs font-bold uppercase tracking-[.1em] text-[#776b5c]">← Назад към продуктите</Link>
+      </div>
+      <AdminNavigation />
+      <form onSubmit={handleSubmit} className="admin-form-card space-y-5">
+        <div>
+          <label className="admin-form-label">Име на артикула</label>
+          <input required value={form.name} onChange={(e) => update("name", e.target.value)} placeholder="Напр. Класическо сако" />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div><label className="admin-form-label">Цена (€)</label><input required type="number" min="0" step="0.01" value={form.price} onChange={(e) => update("price", e.target.value)} placeholder="0.00" /></div>
+          <div><label className="admin-form-label">Стара цена (€)</label><input type="number" min="0" step="0.01" value={form.oldPrice} onChange={(e) => update("oldPrice", e.target.value)} placeholder="По желание" /></div>
+          <div><label className="admin-form-label">Наличност</label><input required type="number" min="0" step="1" value={form.stock} onChange={(e) => update("stock", e.target.value)} /></div>
+        </div>
+        <div><label className="admin-form-label">Категория</label><select required value={form.category} onChange={(e) => update("category", e.target.value)}><option value="">Избери категория</option><option value="Дамски">Дамски</option><option value="Мъжки">Мъжки</option><option value="Аксесоари">Аксесоари</option></select></div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div><label className="admin-form-label">Размери</label><input value={form.sizes} onChange={(e) => update("sizes", e.target.value)} placeholder="XS,S,M,L,XL" /></div>
+          <div><label className="admin-form-label">Цветове</label><input value={form.colors} onChange={(e) => update("colors", e.target.value)} placeholder="Черен,Бял,Бежов" /></div>
+        </div>
+        <div><label className="admin-form-label">Основна снимка</label><input required type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /><p className="mt-2 text-xs text-[#8a8378]">JPG, PNG или WebP · Максимум 5 MB</p></div>
+        <div><label className="admin-form-label">Описание</label><textarea value={form.description} onChange={(e) => update("description", e.target.value)} placeholder="Материя, кройка, детайли и друга полезна информация..." /></div>
+        {error && <p role="alert" className="border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+        <div className="flex flex-wrap gap-3 border-t border-[#ebe6dd] pt-5">
+          <button disabled={saving} className="button-primary disabled:opacity-50">{saving ? "Запазване..." : "Запази артикула"}</button>
+          <Link href="/admin/products" className="inline-flex min-h-[52px] items-center border border-[#d8d0c4] px-6 text-xs font-bold uppercase tracking-[.1em]">Отказ</Link>
+        </div>
       </form>
     </main>
   );
