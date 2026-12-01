@@ -1,18 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
-  const params = useSearchParams();
-  const token = params.get("token") || "";
+  const [token, setToken] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => { setToken(new URLSearchParams(window.location.search).get("token") || ""); }, []);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault(); setError("");
@@ -26,7 +27,7 @@ export default function ResetPasswordPage() {
       const data = await response.json();
       if (!response.ok || !data.success) throw new Error(data.error || "Линкът е невалиден или е изтекъл.");
       setDone(true);
-      setTimeout(() => router.replace("/account/login"), 1800);
+      window.setTimeout(() => router.replace("/account/login"), 1800);
     } catch (e) { setError(e instanceof Error ? e.message : "Възникна грешка."); }
     finally { setBusy(false); }
   }
