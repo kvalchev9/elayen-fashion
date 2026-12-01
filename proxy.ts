@@ -10,7 +10,9 @@ export async function proxy(request: NextRequest) {
 
   const token = request.cookies.get("admin_auth")?.value;
   if (await verifyAdminSession(token)) {
-    return NextResponse.next();
+    const response = NextResponse.next();
+    response.headers.set("Cache-Control", "private, no-store, max-age=0");
+    return response;
   }
 
   const loginUrl = new URL("/admin/login", request.url);
