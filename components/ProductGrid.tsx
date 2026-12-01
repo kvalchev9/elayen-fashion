@@ -1,3 +1,4 @@
+import Link from "next/link";
 import ProductCard from "./ProductCard";
 
 type Product = {
@@ -33,12 +34,12 @@ export default function ProductGrid({
         <p className="max-w-md text-base leading-7 text-[#716d66]">
           {emptyMessage}
         </p>
-        <a
+        <Link
           href="/products"
-          className="mt-7 inline-flex rounded-lg border border-[#24221f] px-5 py-3 text-sm font-medium text-[#24221f] transition-colors hover:bg-[#24221f] hover:text-white"
+          className="mt-7 inline-flex items-center justify-center rounded-lg bg-black px-6 py-3 font-medium !text-white shadow-sm transition-colors hover:bg-gray-800 hover:!text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
         >
-          Разгледай всички продукти
-        </a>
+          Разгледай продуктите
+        </Link>
       </div>
     );
   }
