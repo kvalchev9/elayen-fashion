@@ -1,6 +1,6 @@
 import { after, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { transporter } from "@/lib/mail";
+import { ORDER_FROM_EMAIL, ORDER_NOTIFICATION_EMAIL, SUPPORT_EMAIL, transporter } from "@/lib/mail";
 
 function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
@@ -158,8 +158,9 @@ export async function POST(request: Request) {
 
         const messages = [
           transporter.sendMail({
-            from: process.env.EMAIL_USER,
-            to: process.env.EMAIL_USER,
+            from: { name: "ELAYEN", address: ORDER_FROM_EMAIL },
+            to: ORDER_NOTIFICATION_EMAIL,
+            replyTo: SUPPORT_EMAIL,
             subject: "Нова поръчка от ELAYEN #" + order.id,
             html: "<h2>Нова поръчка #" + order.id + "</h2>" + details,
           }),
@@ -167,8 +168,9 @@ export async function POST(request: Request) {
 
         if (order.email) {
           messages.push(transporter.sendMail({
-            from: process.env.EMAIL_USER,
+            from: { name: "ELAYEN", address: ORDER_FROM_EMAIL },
             to: order.email,
+            replyTo: SUPPORT_EMAIL,
             subject: "Потвърждение на поръчка от ELAYEN #" + order.id,
             html: "<h2>Благодарим за поръчката!</h2><p>Поръчка №" + order.id +
               " е приета успешно.</p>" + details,
