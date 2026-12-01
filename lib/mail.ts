@@ -11,7 +11,14 @@ export const transporter = nodemailer.createTransport({
   port,
   secure,
   auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
+    user: process.env.SMTP_USER || process.env.EMAIL_USER,
+    pass: process.env.SMTP_PASS || process.env.EMAIL_PASS,
   },
 });
+
+export const ORDER_FROM_EMAIL =
+  process.env.ORDER_FROM_EMAIL || "orders@elayen.eu";
+export const ORDER_NOTIFICATION_EMAIL =
+  process.env.ORDER_NOTIFICATION_EMAIL || "orders@elayen.eu";
+export const SUPPORT_EMAIL =
+  process.env.SUPPORT_EMAIL || "office@elayen.eu";
