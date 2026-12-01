@@ -52,7 +52,7 @@ export default function AccountPage() {
             <span className="rounded-full border border-[#cbb99f] bg-[#f3eee6] px-3 py-1 text-sm">{order.status}</span></div>
           <div className="mt-4 space-y-2 text-sm">{lines.map((line,i)=><p key={i}>{line.name} × {line.quantity}{line.size ? ` · ${line.size}` : ""}{line.color ? ` · ${line.color}` : ""}</p>)}</div>
           <div className="mt-4 flex flex-wrap justify-between gap-3 border-t pt-4 text-sm"><span className="text-[#777168]">{order.courier} · {order.deliveryType} · {order.city}</span><strong>{order.total.toFixed(2)} €</strong></div><p className="mt-3 text-xs font-semibold text-[#8b7864]">Виж детайли и изпрати лична бележка →</p>
-        </article>;
+        </Link>;
       })}</div>}
   </main>;
 }
