@@ -82,6 +82,7 @@ export default function Navbar() {
             <ShoppingBag size={19} />
             {totalItems > 0 && <span className="absolute -right-1 -top-1 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#9b8064] px-1 text-[10px] font-bold text-white">{totalItems}</span>}
           </Link>
+          {!isAdmin && <Link href="/admin/login" className="px-2 text-[10px] font-semibold uppercase tracking-[.12em] text-[#777168] hover:text-[#24221f]" aria-label="Вход в администрацията">Админ</Link>}
           {isAdmin ? (
             <div className="flex items-center gap-2 pl-2" aria-label="Влязъл сте като администратор">
               <span className="hidden rounded-full border border-[#b8a58d] bg-[#f3eee6] px-3 py-1 text-[10px] font-bold uppercase tracking-[.12em] text-[#66543e] sm:inline-flex">Администратор</span>
