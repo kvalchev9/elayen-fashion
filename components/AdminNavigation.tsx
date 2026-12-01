@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 
 const items = [
   { href: "/admin/orders", label: "Поръчки" },
@@ -11,27 +12,48 @@ const items = [
 
 export default function AdminNavigation() {
   const pathname = usePathname();
+  const router = useRouter();
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  async function logout() {
+    setLoggingOut(true);
+    try {
+      await fetch("/api/admin/logout", { method: "POST" });
+    } finally {
+      router.replace("/admin/login");
+      router.refresh();
+      setLoggingOut(false);
+    }
+  }
 
   return (
-    <nav aria-label="Административно меню" className="admin-navigation">
-      {items.map((item) => {
-        const active = item.href === "/admin/products"
-          ? pathname === item.href || pathname.includes("/edit")
-          : item.href === "/admin/products/new"
-            ? pathname === item.href
+    <div className="admin-navigation-wrap">
+      <nav aria-label="Административно меню" className="admin-navigation">
+        {items.map((item) => {
+          const active = item.href === "/admin/products"
+            ? pathname === item.href || pathname.includes("/edit")
             : pathname === item.href;
 
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            aria-current={active ? "page" : undefined}
-            className={`admin-navigation-link ${active ? "is-active" : ""}`}
-          >
-            {item.label}
-          </Link>
-        );
-      })}
-    </nav>
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={`admin-navigation-link ${active ? "is-active" : ""}`}
+            >
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
+      <button
+        type="button"
+        onClick={logout}
+        disabled={loggingOut}
+        className="admin-logout-link"
+      >
+        {loggingOut ? "Излизане..." : "Изход"}
+      </button>
+    </div>
   );
 }
