@@ -35,7 +35,7 @@ export default function Footer() {
           <h4 className="footer-heading">Свържи се с нас</h4>
           <div className="footer-links">
             <a className="footer-link" href="mailto:office@elayen.eu">office@elayen.eu</a>
-            <a className="footer-link" href="tel:+359896112213">+359 896 11 22 13</a>
+            <a className="footer-link" href="tel:+359896172213">+359 896 17 22 13</a>
             <a className="footer-link" href="https://www.instagram.com/elyaen9/" target="_blank" rel="noopener noreferrer">Instagram</a>
             <a className="footer-link" href="https://www.facebook.com/profile.php?id=100056484817103&locale=bg_BG" target="_blank" rel="noopener noreferrer">Facebook</a>
           </div>
