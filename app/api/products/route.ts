@@ -11,7 +11,7 @@ type ProductInput = {
   sizes: string;
   colors: string;
   image: string;
-  images: string[];
+  images: string;
   description: string;
 };
 
