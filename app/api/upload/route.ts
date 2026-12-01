@@ -5,7 +5,7 @@ import { isAdminRequest } from "@/lib/admin-session";
 
 export const runtime = "nodejs";
 
-const MAX_FILE_SIZE = 8 * 1024 * 1024;
+const MAX_FILE_SIZE = 4 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 function hasValidImageSignature(bytes: Uint8Array, mimeType: string): boolean {
@@ -48,7 +48,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: "Разрешени са JPG, PNG и WebP снимки" }, { status: 400 });
     }
     if (file.size <= 0 || file.size > MAX_FILE_SIZE) {
-      return NextResponse.json({ success: false, error: "Максималният размер е 8 MB" }, { status: 400 });
+      return NextResponse.json({ success: false, error: "Максималният размер е 4 MB" }, { status: 400 });
     }
 
     const bytes = new Uint8Array(await file.arrayBuffer());
