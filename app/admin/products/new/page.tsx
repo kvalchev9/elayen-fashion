@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import AdminNavigation from "@/components/AdminNavigation";
@@ -12,6 +12,13 @@ export default function NewProductPage() {
     sizes: "", colors: "", description: "",
   });
   const [file, setFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState("");
+  useEffect(() => {
+    if (!file) { setPreviewUrl(""); return; }
+    const url = URL.createObjectURL(file);
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -85,7 +92,7 @@ export default function NewProductPage() {
           <div><label className="admin-form-label">Размери</label><input value={form.sizes} onChange={(e) => update("sizes", e.target.value)} placeholder="XS,S,M,L,XL" /></div>
           <div><label className="admin-form-label">Цветове</label><input value={form.colors} onChange={(e) => update("colors", e.target.value)} placeholder="Черен,Бял,Бежов" /></div>
         </div>
-        <div><label className="admin-form-label">Основна снимка</label><input required type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /><p className="mt-2 text-xs text-[#8a8378]">JPG, PNG или WebP · Максимум 5 MB</p></div>
+        <div><label className="admin-form-label">Основна снимка</label><div className="admin-upload-preview"><input required type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />{previewUrl && <img src={previewUrl} alt="Преглед на избраната снимка" />}</div><p className="mt-2 text-xs text-[#8a8378]">JPG, PNG или WebP · Максимум 8 MB. Прегледът се показва преди качване.</p></div>
         <div><label className="admin-form-label">Описание</label><textarea value={form.description} onChange={(e) => update("description", e.target.value)} placeholder="Материя, кройка, детайли и друга полезна информация..." /></div>
         {error && <p role="alert" className="border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
         <div className="flex flex-wrap gap-3 border-t border-[#ebe6dd] pt-5">
