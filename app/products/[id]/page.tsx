@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import AddToCartButton from "@/components/AddToCartButton";
 import ProductImageLightbox from "@/components/ProductImageLightbox";
+import ProductDescription from "@/components/ProductDescription";
 
 
 type Props = {
@@ -230,11 +231,7 @@ export default async function ProductPage({
 
 
 
-          <p className="mt-8 text-gray-600">
-
-            {product.description}
-
-          </p>
+          <ProductDescription description={product.description} />
 
 
 
