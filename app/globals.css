@@ -368,3 +368,36 @@ input::placeholder, textarea::placeholder { color: #99958d; }
   .admin-navigation-link { flex: 1 1 42%; padding: 0 10px; font-size: 10px; }
   .admin-form-card { padding: 20px; }
 }
+
+.admin-navigation-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 30px;
+}
+.admin-navigation-wrap .admin-navigation { flex: 1; margin: 0; }
+.admin-logout-link {
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid #d8d0c4;
+  color: #756b5e;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.admin-logout-link:hover { background: #fffefa; color: #282620; }
+.admin-upload-preview {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  border: 1px dashed #cfc6b9;
+  background: #f7f4ee;
+}
+.admin-upload-preview img { width: 88px; height: 110px; object-fit: cover; }
+@media (max-width: 700px) {
+  .admin-navigation-wrap { align-items: stretch; flex-direction: column; }
+  .admin-logout-link { align-self: flex-end; }
+}
