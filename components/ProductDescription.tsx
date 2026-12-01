@@ -21,7 +21,6 @@ export default function ProductDescription({ description }: Props) {
   return (
     <section className="product-description" aria-label="Описание на продукта">
       <div className="product-description-heading">
-        <span className="product-description-eyebrow">ELAYEN EDIT</span>
         <h2>За модела</h2>
       </div>
 
