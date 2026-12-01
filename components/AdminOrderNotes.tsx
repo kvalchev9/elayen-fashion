@@ -1,0 +1,8 @@
+"use client";
+import {useState} from "react";
+type Note={id:number;body:string;createdAt:string;customer:{name:string;email:string}};
+export default function AdminOrderNotes({orderId}:{orderId:number}){
+ const [notes,setNotes]=useState<Note[]>([]);const [open,setOpen]=useState(false);const [loaded,setLoaded]=useState(false);const [error,setError]=useState("");
+ async function toggle(){const next=!open;setOpen(next);if(!next||loaded)return;try{const r=await fetch("/api/admin/orders/"+orderId+"/notes",{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Грешка при зареждане.");setNotes(d.notes||[]);setLoaded(true);}catch(e){setError(e instanceof Error?e.message:"Грешка.");}}
+ return <div className="mt-5 border-t border-[#ebe6dd] pt-4"><button type="button" onClick={toggle} className="inline-flex items-center gap-2 rounded-lg border border-[#cbb99f] px-4 py-2 text-sm font-semibold text-[#66543e] hover:bg-[#f3eee6]">Лични бележки от клиента {notes.length>0?"("+notes.length+")":""} {open?"−":"+"}</button>{open&&<div className="mt-4 space-y-3">{error&&<p className="text-sm text-red-700">{error}</p>}{loaded&&notes.length===0&&<p className="text-sm text-[#777168]">Няма лични бележки към тази поръчка.</p>}{notes.map(n=><article key={n.id} className="rounded-lg border border-[#e5ded3] bg-[#faf8f4] p-4"><div className="flex flex-wrap justify-between gap-2 text-xs text-[#777168]"><span>{n.customer.name} · {n.customer.email}</span><time>{new Date(n.createdAt).toLocaleString("bg-BG")}</time></div><p className="mt-3 whitespace-pre-wrap text-sm text-[#302d27]">{n.body}</p></article>)}</div>}</div>;
+}
