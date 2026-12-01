@@ -4,57 +4,52 @@ import { isAdminRequest } from "@/lib/admin-session";
 
 type Context = { params: Promise<{ id: string }> };
 
+function validImageUrl(value: unknown): value is string {
+  if (typeof value !== "string" || !value.trim() || value.length > 2_000) return false;
+  const image = value.trim();
+  if (image.startsWith("/")) return true;
+  try {
+    return new URL(image).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 function parseProductInput(value: unknown) {
   if (typeof value !== "object" || value === null) return null;
   const body = value as Record<string, unknown>;
-
   const name = typeof body.name === "string" ? body.name.trim() : "";
   const category = typeof body.category === "string" ? body.category.trim() : "";
-  const image = typeof body.image === "string" ? body.image.trim() : "";
   const sizes = typeof body.sizes === "string" ? body.sizes.trim() : "";
   const colors = typeof body.colors === "string" ? body.colors.trim() : "";
   const description = typeof body.description === "string" ? body.description.trim() : "";
   const price = Number(body.price);
-  const oldPrice =
-    body.oldPrice === null || body.oldPrice === undefined || body.oldPrice === ""
-      ? null
-      : Number(body.oldPrice);
+  const oldPrice = body.oldPrice === null || body.oldPrice === undefined || body.oldPrice === "" ? null : Number(body.oldPrice);
   const stock = Number(body.stock);
+  const rawImages = Array.isArray(body.images) ? body.images : [body.image];
+  const images = rawImages.filter((item): item is string => typeof item === "string").map((item) => item.trim());
 
   if (
-    !name || name.length > 160 ||
-    !category || category.length > 100 ||
-    !image || image.length > 2_000 ||
+    !name || name.length > 160 || !category || category.length > 100 ||
+    images.length < 1 || images.length > 20 || images.some((item) => !validImageUrl(item)) ||
     !Number.isFinite(price) || price < 0 || price > 1_000_000 ||
     (oldPrice !== null && (!Number.isFinite(oldPrice) || oldPrice < 0 || oldPrice > 1_000_000)) ||
     !Number.isSafeInteger(stock) || stock < 0 || stock > 1_000_000 ||
     sizes.length > 500 || colors.length > 500 || description.length > 5_000
-  ) {
-    return null;
-  }
+  ) return null;
 
-  if (!image.startsWith("/") && !image.startsWith("data:image/")) {
-    try {
-      if (new URL(image).protocol !== "https:") return null;
-    } catch {
-      return null;
-    }
-  }
-
-  return { name, price, oldPrice, stock, category, sizes, colors, image, description };
+  return { name, price, oldPrice, stock, category, sizes, colors, image: images[0], images, description };
 }
 
 export async function DELETE(request: Request, context: Context) {
   if (!(await isAdminRequest(request))) {
     return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
   }
-
   const { id: rawId } = await context.params;
   const id = Number(rawId);
   if (!Number.isSafeInteger(id) || id <= 0) {
     return NextResponse.json({ success: false, error: "Невалиден продукт" }, { status: 400 });
   }
-
   try {
     await prisma.product.delete({ where: { id } });
     return NextResponse.json({ success: true });
@@ -68,7 +63,6 @@ export async function PUT(request: Request, context: Context) {
   if (!(await isAdminRequest(request))) {
     return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
   }
-
   const { id: rawId } = await context.params;
   const id = Number(rawId);
   if (!Number.isSafeInteger(id) || id <= 0) {
@@ -81,14 +75,30 @@ export async function PUT(request: Request, context: Context) {
   } catch {
     return NextResponse.json({ success: false, error: "Невалидни данни" }, { status: 400 });
   }
-
   const data = parseProductInput(body);
   if (!data) {
-    return NextResponse.json({ success: false, error: "Провери полетата на продукта" }, { status: 400 });
+    return NextResponse.json({ success: false, error: "Провери полетата на продукта и добави поне една валидна снимка" }, { status: 400 });
   }
 
   try {
-    const product = await prisma.product.update({ where: { id }, data });
+    const product = await prisma.$transaction(async (tx) => {
+      await tx.product.update({
+        where: { id },
+        data: {
+          name: data.name, price: data.price, oldPrice: data.oldPrice, stock: data.stock,
+          category: data.category, sizes: data.sizes, colors: data.colors,
+          description: data.description, image: data.image,
+        },
+      });
+      await tx.productImage.deleteMany({ where: { productId: id } });
+      await tx.productImage.createMany({
+        data: data.images.map((url, sortOrder) => ({ productId: id, url, sortOrder })),
+      });
+      return tx.product.findUnique({
+        where: { id },
+        include: { images: { orderBy: { sortOrder: "asc" } } },
+      });
+    });
     return NextResponse.json({ success: true, product });
   } catch (error) {
     console.error("PRODUCT_UPDATE_ERROR", error);
