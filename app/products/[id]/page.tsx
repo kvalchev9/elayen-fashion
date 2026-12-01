@@ -2,6 +2,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import AddToCartButton from "@/components/AddToCartButton";
+import ProductImageLightbox from "@/components/ProductImageLightbox";
 
 
 type Props = {
@@ -78,31 +79,9 @@ export default async function ProductPage({
 
 
         <div className="relative h-[600px] overflow-hidden rounded-xl bg-gray-100">
-
-
-
           {product.image && (
-
-
-            <Image
-
-              src={product.image}
-
-              alt={product.name}
-
-              fill
-
-              className="object-cover"
-
-              sizes="(max-width: 768px) 100vw, 50vw"
-
-            />
-
-
+            <ProductImageLightbox src={product.image} alt={product.name} />
           )}
-
-
-
         </div>
 
 
