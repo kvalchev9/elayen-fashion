@@ -3,6 +3,7 @@ import OrderStatus from "@/components/OrderStatus";
 import DeleteOrder from "@/components/DeleteOrder";
 import AdminNavigation from "@/components/AdminNavigation";
 import OrdersFilter from "@/components/OrdersFilter";
+import AdminOrderNotes from "@/components/AdminOrderNotes";
 
 type Props = {
   searchParams: Promise<{ status?: string }>;
