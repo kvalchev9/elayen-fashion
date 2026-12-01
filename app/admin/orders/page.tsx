@@ -3,6 +3,7 @@ import OrderStatus from "@/components/OrderStatus";
 import DeleteOrder from "@/components/DeleteOrder";
 import AdminNavigation from "@/components/AdminNavigation";
 import OrdersFilter from "@/components/OrdersFilter";
+import AdminOrderNotes from "@/components/AdminOrderNotes";
 
 type Props = {
   searchParams: Promise<{ status?: string }>;
@@ -140,6 +141,8 @@ export default async function OrdersPage({ searchParams }: Props) {
                     ))}
                   </div>
                 </div>
+
+                <AdminOrderNotes orderId={order.id} />
 
                 <div className="mt-5 flex justify-end">
                   <DeleteOrder id={order.id} />

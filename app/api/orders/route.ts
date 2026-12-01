@@ -1,6 +1,7 @@
 import { after, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { ORDER_FROM_EMAIL, ORDER_NOTIFICATION_EMAIL, SUPPORT_EMAIL, transporter } from "@/lib/mail";
+import { getCustomerId } from "@/lib/customer-auth";
 
 function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
@@ -31,6 +32,7 @@ export async function POST(request: Request) {
     const courier = text(body.courier);
     const deliveryType = text(body.deliveryType);
     const inputLines = body.products;
+    const customerId = await getCustomerId();
 
     if (
       name.length < 2 || name.length > 120 ||
@@ -118,6 +120,7 @@ export async function POST(request: Request) {
         data: {
           name,
           email,
+          customerId,
           phone,
           city,
           address,
