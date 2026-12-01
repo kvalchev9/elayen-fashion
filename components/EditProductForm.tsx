@@ -88,30 +88,30 @@ export default function EditProductForm({ product }: Props) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <input required className="w-full rounded border p-3 text-black" value={form.name}
+      <input required className="w-full" value={form.name}
         onChange={(e) => update("name", e.target.value)} placeholder="Име" />
-      <input required className="w-full rounded border p-3 text-black" type="number" min="0" step="0.01"
+      <input required className="w-full" type="number" min="0" step="0.01"
         value={form.price} onChange={(e) => update("price", e.target.value)} placeholder="Цена (€)" />
-      <input className="w-full rounded border p-3 text-black" type="number" min="0" step="0.01"
+      <input className="w-full" type="number" min="0" step="0.01"
         value={form.oldPrice} onChange={(e) => update("oldPrice", e.target.value)} placeholder="Стара цена (€)" />
-      <input required className="w-full rounded border p-3 text-black" type="number" min="0" step="1"
+      <input required className="w-full" type="number" min="0" step="1"
         value={form.stock} onChange={(e) => update("stock", e.target.value)} placeholder="Наличност" />
-      <input required className="w-full rounded border p-3 text-black" value={form.category}
+      <input required className="w-full" value={form.category}
         onChange={(e) => update("category", e.target.value)} placeholder="Категория" />
-      <input className="w-full rounded border p-3 text-black" value={form.sizes}
+      <input className="w-full" value={form.sizes}
         onChange={(e) => update("sizes", e.target.value)} placeholder="Размери (S,M,L,XL)" />
-      <input className="w-full rounded border p-3 text-black" value={form.colors}
+      <input className="w-full" value={form.colors}
         onChange={(e) => update("colors", e.target.value)} placeholder="Цветове (Черен,Бял)" />
       <div className="rounded border p-3">
-        <p className="mb-2 text-white">Смени снимка:</p>
+        <p className="admin-form-label">Смени основната снимка</p>
         <input type="file" accept="image/jpeg,image/png,image/webp" className="text-white"
           onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-        <p className="mt-2 text-sm text-gray-500">JPG, PNG или WebP, до 5 MB.</p>
+        <p className="mt-2 text-xs text-[#8a8378]">JPG, PNG или WebP, до 5 MB.</p>
       </div>
-      <textarea className="w-full rounded border p-3 text-black" value={form.description}
+      <textarea className="w-full" value={form.description}
         onChange={(e) => update("description", e.target.value)} placeholder="Описание" />
       {error && <p role="alert" className="rounded border border-red-500 p-3 text-red-600">{error}</p>}
-      <button disabled={saving} className="w-full rounded bg-black p-3 text-white disabled:opacity-50">
+      <button disabled={saving} className="button-primary w-full disabled:opacity-50">
         {saving ? "Запазване..." : "Запази промените"}
       </button>
     </form>
