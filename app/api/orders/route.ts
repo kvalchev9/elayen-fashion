@@ -130,10 +130,17 @@ export async function POST(req: Request) {
           );
         }
 
-        await tx.product.update({
-          where: { id: product.id },
+        const stockUpdate = await tx.product.updateMany({
+          where: {
+            id: product.id,
+            stock: { gte: Number(item.quantity) },
+          },
           data: { stock: { decrement: Number(item.quantity) } },
         });
+
+        if (stockUpdate.count !== 1) {
+          throw new Error(`Няма достатъчна наличност за ${product.name}`);
+        }
 
         confirmedProducts.push({
           id: product.id,
@@ -178,3 +185,56 @@ export async function POST(req: Request) {
       total: order.total,
       products: confirmedProducts,
     };
+
+
+    let notificationSent = false;
+    let confirmationSent = false;
+
+    try {
+      await transporter.sendMail({
+        from: mailFrom,
+        to: orderNotificationAddress,
+        subject: `Нова поръчка #${order.id} от ELAYEN`,
+        html: orderHtml(emailOrder),
+      });
+      notificationSent = true;
+      console.info(`Order notification email sent for order #${order.id}`);
+    } catch (emailError) {
+      console.error(`Order notification email failed for order #${order.id}:`, emailError);
+    }
+
+    try {
+      await transporter.sendMail({
+        from: mailFrom,
+        to: order.email,
+        subject: `Потвърждение на поръчка #${order.id} — ELAYEN`,
+        html: orderHtml(emailOrder),
+      });
+      confirmationSent = true;
+      console.info(`Customer confirmation email sent for order #${order.id}`);
+    } catch (emailError) {
+      console.error(`Customer confirmation email failed for order #${order.id}:`, emailError);
+    }
+
+    return NextResponse.json({
+      success: true,
+      order: { id: order.id },
+      emails: {
+        notificationSent,
+        confirmationSent,
+      },
+    });
+  } catch (error) {
+    console.error("ORDER ERROR:", error);
+    return NextResponse.json(
+      {
+        success: false,
+        error:
+          error instanceof Error
+            ? error.message
+            : "Възникна грешка при записване на поръчката.",
+      },
+      { status: 500 }
+    );
+  }
+}
