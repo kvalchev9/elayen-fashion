@@ -1,25 +1,10 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
+import { isAdminRequest } from "@/lib/admin-session";
 
-
-export async function GET() {
-
-  const cookieStore = await cookies();
-
-
-  const adminAuth = cookieStore.get("admin_auth");
-
-
-
-  const isAdmin =
-    adminAuth?.value === process.env.ADMIN_PASSWORD;
-
-
-
-  return NextResponse.json({
-
-    isAdmin,
-
-  });
-
+export async function GET(request: Request) {
+  const isAdmin = await isAdminRequest(request);
+  return NextResponse.json(
+    { isAdmin },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }
