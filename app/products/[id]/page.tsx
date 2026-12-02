@@ -2,6 +2,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import AddToCartButton from "@/components/AddToCartButton";
+import VirtualTryOn from "@/components/VirtualTryOn";
 
 
 type Props = {
@@ -296,6 +297,14 @@ export default async function ProductPage({
 
 
 
+
+      {["Дамски", "Мъжки", "Унисекс"].includes(product.category) && (
+        <VirtualTryOn
+          productId={product.id}
+          productName={product.name}
+          productImage={product.image}
+        />
+      )}
 
     </main>
 
