@@ -218,7 +218,6 @@ export default function WishlistPage() {
             <button type="button" onClick={addAllToCart} disabled={loading || Boolean(catalogError) || wishlist.length === 0} className="mt-6 w-full rounded-lg bg-[#242321] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-black disabled:cursor-not-allowed disabled:opacity-50">
               {loading ? "Зареждане..." : "Добави всички в количката"}
             </button>
-            <Link href="/cart" className="mt-3 flex w-full items-center justify-center rounded-lg border border-[#242321] px-5 py-3 text-sm font-semibold text-[#242321] transition hover:bg-[#f2eee7]">Към количката</Link>
             {unavailable.length > 0 && !loading && <p className="mt-4 text-xs leading-5 text-red-700">{unavailable.length} продукт(а) са изчерпани или вече не се предлагат.</p>}
             {missingVariants.length > 0 && !loading && <p className="mt-2 text-xs leading-5 text-[#777168]">Избери необходимите размери и цветове, за да продължиш.</p>}
           </aside>
