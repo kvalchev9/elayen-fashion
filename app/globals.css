@@ -792,3 +792,16 @@ input::placeholder, textarea::placeholder { color: #99958d; }
 @media (prefers-reduced-motion: reduce) {
   .product-card-primary-image, .product-card-secondary-image, .product-card-quick-view { transition: none; }
 }
+
+
+/* High-contrast CTA in the empty product state */
+.empty-state-cta,
+.empty-state-cta:visited {
+  color: #fff !important;
+  background-color: #282620;
+}
+.empty-state-cta:hover,
+.empty-state-cta:focus-visible {
+  color: #fff !important;
+  background-color: #806b56;
+}
