@@ -83,6 +83,14 @@ export default async function ProductsPage({ searchParams }: Props) {
       break;
   }
 
+  const availableCategories = Object.fromEntries(
+    Object.entries(products.reduce<Record<string, string[]>>((groups, product) => {
+      if (!groups[product.category]) groups[product.category] = [];
+      if (product.subcategory && !groups[product.category].includes(product.subcategory)) groups[product.category].push(product.subcategory);
+      return groups;
+    }, {})).map(([key, values]) => [key, values.sort((a, b) => a.localeCompare(b, "bg"))]),
+  );
+
   const pageTitle = normalizedQuery
     ? `Резултати за „${query}“`
     : sale === "true"
@@ -104,7 +112,7 @@ export default async function ProductsPage({ searchParams }: Props) {
       </div>
 
       <div className="products-layout">
-        <ProductFilters category={category} subcategory={subcategory} />
+        <ProductFilters category={category} subcategory={subcategory} availableCategories={availableCategories} />
         <ProductGrid
           products={filteredProducts.map((product) => ({
             ...product,
