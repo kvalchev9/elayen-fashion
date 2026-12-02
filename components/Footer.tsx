@@ -15,7 +15,6 @@ export default function Footer() {
           <h4 className="footer-heading">Пазаруване</h4>
           <div className="footer-links">
             <Link className="footer-link" href="/products?category=Дамски">Дамски</Link>
-            <Link className="footer-link" href="/products?category=Мъжки">Мъжки</Link>
             <Link className="footer-link" href="/products?category=Аксесоари">Аксесоари</Link>
             <Link className="footer-link" href="/products">Всички продукти</Link>
           </div>
