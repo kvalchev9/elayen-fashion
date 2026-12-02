@@ -105,7 +105,7 @@ export default function NewProductPage() {
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div><label className="admin-form-label">Основна категория</label><select required value={form.category} onChange={(e) => update("category", e.target.value)}><option value="">Избери категория</option>{Object.keys(PRODUCT_SUBCATEGORIES).map((item) => <option key={item} value={item}>{item}</option>)}</select></div>
-          <div><label className="admin-form-label">Подкатегория</label><select required disabled={!form.category} value={form.subcategory} onChange={(e) => update("subcategory", e.target.value)}><option value="">Избери подкатегория</option>{(PRODUCT_SUBCATEGORIES[form.category] ?? []).map((item) => <option key={item} value={item}>{item}</option>)}</select></div>
+          <div><label className="admin-form-label">Подкатегория</label><select required value={form.category ? `${form.category}|||${form.subcategory}` : ""} onChange={(e) => { const [category, subcategory] = e.target.value.split("|||"); setForm((current) => ({ ...current, category, subcategory })); }}><option value="">Избери подкатегория</option>{Object.entries(PRODUCT_SUBCATEGORIES).map(([category, items]) => <optgroup key={category} label={category}>{items.map((item) => <option key={`${category}-${item}`} value={`${category}|||${item}`}>{item}</option>)}</optgroup>)}</select></div>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div><label className="admin-form-label">Размери</label><input value={form.sizes} onChange={(e) => update("sizes", e.target.value)} placeholder="XS,S,M,L,XL" /></div>
