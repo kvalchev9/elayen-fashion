@@ -10,10 +10,14 @@ interface WishlistButtonProps {
     price: number;
     image: string;
   };
+  className?: string;
+  iconSize?: number;
 }
 
 export default function WishlistButton({
   product,
+  className,
+  iconSize = 20,
 }: WishlistButtonProps) {
   const {
     addToWishlist,
@@ -23,9 +27,7 @@ export default function WishlistButton({
 
   const inWishlist = isInWishlist(product.id);
 
-  function handleClick(
-    e: React.MouseEvent<HTMLButtonElement>
-  ) {
+  function handleClick(e: React.MouseEvent<HTMLButtonElement>) {
     e.preventDefault();
     e.stopPropagation();
 
@@ -40,16 +42,15 @@ export default function WishlistButton({
     <button
       type="button"
       onClick={handleClick}
-      className="absolute right-3 top-3 z-10 rounded-full bg-white p-2 shadow transition hover:scale-110"
-      aria-label="Добави в любими"
+      className={className ?? "absolute right-3 top-3 z-10 inline-flex items-center justify-center rounded-full bg-white p-2.5 text-black shadow-md transition hover:scale-110"}
+      aria-label={inWishlist ? `Премахни ${product.name} от любими` : `Добави ${product.name} в любими`}
+      aria-pressed={inWishlist}
+      title={inWishlist ? "Премахни от любими" : "Добави в любими"}
     >
       <Heart
-        size={20}
-        className={
-          inWishlist
-            ? "fill-red-500 text-red-500"
-            : "text-black"
-        }
+        size={iconSize}
+        className={inWishlist ? "fill-red-500 text-red-500" : "text-black"}
+        aria-hidden="true"
       />
     </button>
   );
