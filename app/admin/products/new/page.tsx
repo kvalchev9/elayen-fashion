@@ -17,10 +17,16 @@ async function uploadImage(file: File): Promise<string> {
   return result.url;
 }
 
+const SUBCATEGORIES: Record<string, string[]> = {
+  "Дамски": ["Рокли", "Дънки", "Панталони", "Поли", "Блузи и ризи", "Топове и бодита", "Пуловери и жилетки", "Сака", "Якета и палта", "Комплекти", "Гащеризони", "Къси панталони"],
+  "Мъжки": ["Тениски", "Ризи", "Дънки", "Панталони", "Суичъри и пуловери", "Якета", "Комплекти"],
+  "Аксесоари": ["Чанти", "Шапки", "Колани", "Бижута", "Очила", "Други"],
+};
+
 export default function NewProductPage() {
   const router = useRouter();
   const [form, setForm] = useState({
-    name: "", price: "", oldPrice: "", stock: "0", category: "",
+    name: "", price: "", oldPrice: "", stock: "0", category: "", subcategory: "",
     sizes: "", colors: "", description: "",
   });
   const [files, setFiles] = useState<File[]>([]);
@@ -36,7 +42,7 @@ export default function NewProductPage() {
   }, [files]);
 
   function update(field: string, value: string) {
-    setForm((current) => ({ ...current, [field]: value }));
+    setForm((current) => ({ ...current, [field]: value, ...(field === "category" ? { subcategory: "" } : {}) }));
   }
 
   function removeFile(index: number) {
@@ -102,7 +108,10 @@ export default function NewProductPage() {
           <div><label className="admin-form-label">Стара цена (€)</label><input type="number" min="0" step="0.01" value={form.oldPrice} onChange={(e) => update("oldPrice", e.target.value)} placeholder="По желание" /></div>
           <div><label className="admin-form-label">Наличност</label><input required type="number" min="0" step="1" value={form.stock} onChange={(e) => update("stock", e.target.value)} /></div>
         </div>
-        <div><label className="admin-form-label">Категория</label><select required value={form.category} onChange={(e) => update("category", e.target.value)}><option value="">Избери категория</option><option value="Дамски">Дамски</option><option value="Мъжки">Мъжки</option><option value="Аксесоари">Аксесоари</option></select></div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div><label className="admin-form-label">Основна категория</label><select required value={form.category} onChange={(e) => update("category", e.target.value)}><option value="">Избери категория</option>{Object.keys(SUBCATEGORIES).map((category) => <option key={category} value={category}>{category}</option>)}</select></div>
+          <div><label className="admin-form-label">Подкатегория</label><select required disabled={!form.category} value={form.subcategory} onChange={(e) => update("subcategory", e.target.value)}><option value="">Избери подкатегория</option>{(SUBCATEGORIES[form.category] ?? []).map((item) => <option key={item} value={item}>{item}</option>)}</select></div>
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div><label className="admin-form-label">Размери</label><input value={form.sizes} onChange={(e) => update("sizes", e.target.value)} placeholder="XS,S,M,L,XL" /></div>
           <div><label className="admin-form-label">Цветове</label><input value={form.colors} onChange={(e) => update("colors", e.target.value)} placeholder="Черен,Бял,Бежов" /></div>
