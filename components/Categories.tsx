@@ -3,6 +3,7 @@ import Link from "next/link";
 
 const categories = [
   { title: "Дамска мода", slug: "Дамски", image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1000" },
+  { title: "Мъжка мода", slug: "Мъжки", image: "https://images.unsplash.com/photo-1617137968427-85924c800a22?w=1000" },
   { title: "Аксесоари", slug: "Аксесоари", image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=1000" },
 ];
 
@@ -14,7 +15,7 @@ export default function Categories() {
         <h2 className="section-heading">Колекции</h2>
         <p className="section-intro">Подбрани категории за гардероб с характер.</p>
       </div>
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid gap-5 md:grid-cols-3">
         {categories.map((category) => (
           <Link
             key={category.slug}
