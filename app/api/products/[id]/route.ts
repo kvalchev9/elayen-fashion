@@ -2,6 +2,13 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { isAdminRequest } from "@/lib/admin-session";
 
+const SUBCATEGORIES: Record<string, string[]> = {
+  "Дамски": ["Рокли", "Дънки", "Панталони", "Поли", "Блузи и ризи", "Топове и бодита", "Пуловери и жилетки", "Сака", "Якета и палта", "Комплекти", "Гащеризони", "Къси панталони"],
+  "Мъжки": ["Тениски", "Ризи", "Дънки", "Панталони", "Суичъри и пуловери", "Якета", "Комплекти"],
+  "Аксесоари": ["Чанти", "Шапки", "Колани", "Бижута", "Очила", "Други"],
+};
+
+
 type Context = { params: Promise<{ id: string }> };
 
 function validImageUrl(value: unknown): value is string {
@@ -20,6 +27,7 @@ function parseProductInput(value: unknown) {
   const body = value as Record<string, unknown>;
   const name = typeof body.name === "string" ? body.name.trim() : "";
   const category = typeof body.category === "string" ? body.category.trim() : "";
+  const subcategory = typeof body.subcategory === "string" ? body.subcategory.trim() : "";
   const sizes = typeof body.sizes === "string" ? body.sizes.trim() : "";
   const colors = typeof body.colors === "string" ? body.colors.trim() : "";
   const description = typeof body.description === "string" ? body.description.trim() : "";
@@ -30,7 +38,7 @@ function parseProductInput(value: unknown) {
   const images = rawImages.filter((item): item is string => typeof item === "string").map((item) => item.trim());
 
   if (
-    !name || name.length > 160 || !category || category.length > 100 ||
+    !name || name.length > 160 || !category || category.length > 100 || !SUBCATEGORIES[category]?.includes(subcategory) ||
     images.length < 1 || images.length > 20 || images.some((item) => !validImageUrl(item)) ||
     !Number.isFinite(price) || price < 0 || price > 1_000_000 ||
     (oldPrice !== null && (!Number.isFinite(oldPrice) || oldPrice < 0 || oldPrice > 1_000_000)) ||
@@ -38,7 +46,7 @@ function parseProductInput(value: unknown) {
     sizes.length > 500 || colors.length > 500 || description.length > 5_000
   ) return null;
 
-  return { name, price, oldPrice, stock, category, sizes, colors, image: images[0], images, description };
+  return { name, price, oldPrice, stock, category, subcategory, sizes, colors, image: images[0], images, description };
 }
 
 export async function DELETE(request: Request, context: Context) {
@@ -86,7 +94,7 @@ export async function PUT(request: Request, context: Context) {
         where: { id },
         data: {
           name: data.name, price: data.price, oldPrice: data.oldPrice, stock: data.stock,
-          category: data.category, sizes: data.sizes, colors: data.colors,
+          category: data.category, subcategory: data.subcategory, sizes: data.sizes, colors: data.colors,
           description: data.description, image: data.image,
         },
       });
