@@ -3,8 +3,8 @@ import Link from "next/link";
 
 const categories = [
   { title: "Дамска мода", slug: "Дамски", image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1000" },
-  { title: "Мъжка мода", slug: "Мъжки", image: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=1000" },
-  { title: "Аксесоари", slug: "Аксесоари", image: "https://images.unsplash.com/photo-1523170335258-f5ed11844a49?w=1000" },
+  { title: "Мъжка мода", slug: "Мъжки", image: "https://images.unsplash.com/photo-1617137968427-85924c800a22?w=1000" },
+  { title: "Аксесоари", slug: "Аксесоари", image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=1000" },
 ];
 
 export default function Categories() {
