@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import AddToCartButton from "@/components/AddToCartButton";
 import ProductGallery from "@/components/ProductGallery";
 import ProductDescription from "@/components/ProductDescription";
+import WishlistButton from "@/components/WishlistButton";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -26,7 +27,7 @@ export default async function ProductPage({ params }: Props) {
       <div className="grid gap-10 md:grid-cols-2">
         <ProductGallery images={galleryImages} alt={product.name} />
         <div>
-          <h1 className="text-5xl font-bold">{product.name}</h1>
+          <div className="flex items-start justify-between gap-4">\n            <h1 className="text-5xl font-bold">{product.name}</h1>\n            <WishlistButton\n              product={{ id: product.id, name: product.name, price: product.price, image: product.image }}\n              className="inline-flex shrink-0 items-center justify-center rounded-full border border-[#e6e1d8] bg-white p-3 text-black shadow-sm transition hover:scale-105"\n              iconSize={22}\n            />\n          </div>
           <div className="mt-6">
             {product.oldPrice && product.oldPrice > product.price ? (
               <>
