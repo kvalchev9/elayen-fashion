@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const items = [
   { href: "/admin/orders", label: "Поръчки" },
@@ -14,6 +14,33 @@ export default function AdminNavigation() {
   const pathname = usePathname();
   const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
+  const lastRefresh = useRef(Date.now());
+  const refreshing = useRef(false);
+
+  useEffect(() => {
+    const refreshSession = async () => {
+      if (refreshing.current || Date.now() - lastRefresh.current < 60_000) return;
+      refreshing.current = true;
+      lastRefresh.current = Date.now();
+      try {
+        const response = await fetch("/api/admin/session/refresh", {
+          method: "POST",
+          cache: "no-store",
+        });
+        if (response.status === 401) {
+          window.location.assign("/admin/login");
+        }
+      } catch {
+        // A temporary network error must not interrupt the current admin action.
+      } finally {
+        refreshing.current = false;
+      }
+    };
+
+    const events = ["pointerdown", "keydown", "touchstart", "scroll"] as const;
+    events.forEach((event) => window.addEventListener(event, refreshSession, { passive: true }));
+    return () => events.forEach((event) => window.removeEventListener(event, refreshSession));
+  }, []);
 
   async function logout() {
     setLoggingOut(true);
