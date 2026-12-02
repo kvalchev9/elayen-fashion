@@ -10,7 +10,6 @@ import { useWishlist } from "@/context/WishlistContext";
 const links = [
   { href: "/", label: "Начало" },
   { href: "/products?category=Дамски", label: "Дамски" },
-  { href: "/products?category=Мъжки", label: "Мъжки" },
   { href: "/products?category=Аксесоари", label: "Аксесоари" },
   { href: "/products?sale=true", label: "Намаления" },
 ];
