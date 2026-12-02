@@ -8,45 +8,71 @@ type Props = {
   price: number;
   oldPrice?: number | null;
   image: string;
+  secondaryImage?: string | null;
   stock?: number;
 };
 
-export default function ProductCard({ id, title, price, oldPrice, image, stock }: Props) {
+export default function ProductCard({
+  id,
+  title,
+  price,
+  oldPrice,
+  image,
+  secondaryImage,
+  stock,
+}: Props) {
   const discount = oldPrice && oldPrice > price
     ? Math.round(((oldPrice - price) / oldPrice) * 100)
     : null;
 
   return (
     <article className="product-card group">
-      <div className="relative">
-        <Link href={"/products/" + id} className="block" aria-label={`Виж ${title}`}>
-          <div className="product-card-image">
-            {image ? (
-              <Image
-                src={image}
-                alt={title}
-                fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                className="object-cover"
-              />
-            ) : (
-              <div className="flex h-full items-center justify-center text-xs uppercase tracking-[.18em] text-[#aaa196]">ELAYEN</div>
-            )}
-            {discount && <span className="absolute left-3 top-3 bg-[#292722] px-3 py-1 text-[10px] font-bold tracking-[.12em] text-white">-{discount}%</span>}
-            {stock === 0 && <span className="absolute bottom-3 left-3 bg-white/95 px-3 py-2 text-[10px] font-bold uppercase tracking-[.12em] text-[#292722]">Изчерпан</span>}
-          </div>
+      <div className="product-card-media">
+        <Link href={"/products/" + id} className="product-card-image" aria-label={`Виж ${title}`}>
+          {image ? (
+            <Image
+              src={image}
+              alt={title}
+              fill
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 25vw"
+              className="product-card-primary-image"
+            />
+          ) : (
+            <span className="flex h-full items-center justify-center text-xs uppercase tracking-[.18em] text-[#aaa196]">ELAYEN</span>
+          )}
+          {secondaryImage && secondaryImage !== image && (
+            <Image
+              src={secondaryImage}
+              alt={`${title} — втора визия`}
+              fill
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 25vw"
+              className="product-card-secondary-image"
+            />
+          )}
+          {discount !== null && (
+            <span className="product-card-badge">-{discount}%</span>
+          )}
+          {stock === 0 && <span className="product-card-stock">Изчерпан</span>}
+          <span className="product-card-quick-view">Разгледай продукта <span aria-hidden="true">↗</span></span>
         </Link>
-        <WishlistButton
-          product={{ id, name: title, price, image }}
-        />
-      </div>
-      <Link href={"/products/" + id} className="block">
-        <h2 className="product-card-title">{title}</h2>
-        <div className="mt-1 flex items-center gap-3">
-          <p className="product-card-price">{price.toFixed(2)} €</p>
-          {stock === 0 && <span className="text-[10px] font-semibold uppercase tracking-[.12em] text-[#8b857b]">Изчерпан</span>}
-          {oldPrice && oldPrice > price && <p className="text-xs text-[#8b857b] line-through">{oldPrice.toFixed(2)} €</p>}
+        <div className="product-card-wishlist">
+          <WishlistButton product={{ id, name: title, price, image }} />
         </div>
+      </div>
+
+      <Link href={"/products/" + id} className="product-card-info">
+        <h2 className="product-card-title">{title}</h2>
+        <div className="product-card-price-row">
+          <p className="product-card-price">{price.toFixed(2)} €</p>
+          {oldPrice && oldPrice > price && (
+            <p className="product-card-old-price">{oldPrice.toFixed(2)} €</p>
+          )}
+        </div>
+        {stock === 0 ? (
+          <span className="product-card-availability">Временно изчерпан</span>
+        ) : stock !== undefined && stock <= 3 ? (
+          <span className="product-card-availability">Последни бройки</span>
+        ) : null}
       </Link>
     </article>
   );
