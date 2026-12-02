@@ -37,7 +37,7 @@ export default function ProductGrid({
         </p>
         <Link
           href="/products"
-          className="mt-7 inline-flex items-center justify-center bg-[#282620] px-6 py-3 text-xs font-semibold uppercase tracking-[.12em] text-white transition-colors hover:bg-[#806b56]"
+          className="empty-state-cta mt-7 inline-flex items-center justify-center px-6 py-3 text-xs font-semibold uppercase tracking-[.12em] transition-colors"
         >
           Разгледай продуктите
         </Link>
