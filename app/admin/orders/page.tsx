@@ -1,284 +1,94 @@
 import { prisma } from "@/lib/prisma";
 import OrderStatus from "@/components/OrderStatus";
 import DeleteOrder from "@/components/DeleteOrder";
-import AdminLogout from "@/components/AdminLogout";
+import AdminNavigation from "@/components/AdminNavigation";
 import OrdersFilter from "@/components/OrdersFilter";
-
+import MarkOrdersRead from "@/components/MarkOrdersRead";
 
 type Props = {
-  searchParams: Promise<{
-    status?: string;
-  }>;
+  searchParams: Promise<{ status?: string }>;
 };
 
-
-
 function getStatusStyle(status: string) {
-
   switch (status) {
-
-    case "Нова":
-      return "bg-blue-500 text-white";
-
-    case "Обработва се":
-      return "bg-yellow-400 text-black";
-
-    case "Изпратена":
-      return "bg-purple-500 text-white";
-
-    case "Завършена":
-      return "bg-green-500 text-white";
-
-    default:
-      return "bg-gray-500 text-white";
-
+    case "Нова": return "border border-[#c8d8e7] bg-[#edf4f9] text-[#42627c]";
+    case "Обработва се": return "border border-[#e8d8b8] bg-[#faf3e4] text-[#856b35]";
+    case "Изпратена": return "border border-[#d9cce8] bg-[#f2edf8] text-[#71558f]";
+    case "Завършена": return "border border-[#c9ddcf] bg-[#edf5ef] text-[#4c7557]";
+    default: return "border border-[#e5d6d1] bg-[#f8efec] text-[#8b5a4d]";
   }
-
 }
 
-
-
-
-export default async function OrdersPage({
-  searchParams,
-}: Props) {
-
-
+export default async function OrdersPage({ searchParams }: Props) {
   const { status } = await searchParams;
 
-
-
   const orders = await prisma.order.findMany({
-
     where: {
-
-      status: {
-        not: "Отказана",
-      },
-
-      ...(status && {
-        status,
-      }),
-
+      status: { not: "Отказана" },
+      ...(status && { status }),
     },
-
-
-    orderBy: {
-
-      createdAt: "desc",
-
-    },
-
+    orderBy: { createdAt: "desc" },
   });
 
-
-
-
-
   const allOrders = await prisma.order.findMany();
+  const activeOrders = allOrders.filter((order) => order.status !== "Отказана");
+  const totalOrders = activeOrders.length;
+  const newOrders = allOrders.filter((order) => order.status === "Нова").length;
+  const processingOrders = allOrders.filter((order) => order.status === "Обработва се").length;
+  const sentOrders = allOrders.filter((order) => order.status === "Изпратена").length;
+  const completedOrders = allOrders.filter((order) => order.status === "Завършена").length;
+  const totalRevenue = activeOrders.reduce((sum, order) => sum + order.total, 0);
 
-
-
-
-  const totalOrders = allOrders.filter(
-    (order) => order.status !== "Отказана"
-  ).length;
-
-
-
-  const newOrders = allOrders.filter(
-    (order) => order.status === "Нова"
-  ).length;
-
-
-
-  const processingOrders = allOrders.filter(
-    (order) => order.status === "Обработва се"
-  ).length;
-
-
-
-  const sentOrders = allOrders.filter(
-    (order) => order.status === "Изпратена"
-  ).length;
-
-
-
-  const completedOrders = allOrders.filter(
-    (order) => order.status === "Завършена"
-  ).length;
-
-
-
-  const totalRevenue = allOrders
-    .filter(
-      (order) => order.status !== "Отказана"
-    )
-    .reduce(
-      (sum, order) => sum + order.total,
-      0
-    );
-
-
-
-
+  const stats = [
+    { label: "Общо поръчки", value: String(totalOrders) },
+    { label: "Нови поръчки", value: String(newOrders) },
+    { label: "Общ оборот", value: `${totalRevenue.toFixed(2)} €` },
+    { label: "Обработват се", value: String(processingOrders) },
+    { label: "Изпратени", value: String(sentOrders) },
+    { label: "Завършени", value: String(completedOrders) },
+  ];
 
   return (
-
-    <main className="mx-auto max-w-6xl px_8 py-16">
-
-
-      <div className="mb-10 flex items-center justify-between">
-
-
-        <h1 className="text-4xl font-bold">
-          Админ Панел
-        </h1>
-
-
-        <AdminLogout />
-
-
+    <main className="admin-shell">
+      <MarkOrdersRead />
+      <div className="admin-heading">
+        <div>
+          <p className="admin-eyebrow">ELAYEN · Управление</p>
+          <h1 className="admin-title">Администрация</h1>
+          <p className="mt-2 text-sm text-[#777168]">Преглед и обработка на клиентските поръчки.</p>
+        </div>
       </div>
 
+      <AdminNavigation />
 
-
-
-
-      <div className="mb-8 grid gap-5 md:grid-cols-3">
-
-
-        <div className="rounded-xl border p-5">
-          <p className="text-gray-500">
-            Общо поръчки
-          </p>
-
-          <h2 className="text-3xl font-bold">
-            {totalOrders}
-          </h2>
-        </div>
-
-
-
-
-
-        <div className="rounded-xl border p-5">
-          <p className="text-gray-500">
-            Нови
-          </p>
-
-          <h2 className="text-3xl font-bold">
-            {newOrders}
-          </h2>
-        </div>
-
-
-
-
-
-        <div className="rounded-xl border p-5">
-
-          <p className="text-gray-500">
-            Оборот
-          </p>
-
-          <h2 className="text-3xl font-bold">
-            {totalRevenue.toFixed(2)} €
-          </h2>
-
-        </div>
-
-
-
-
-
-
-        <div className="rounded-xl border p-5">
-
-          <p className="text-gray-500">
-            Обработва се
-          </p>
-
-          <h2 className="text-3xl font-bold">
-            {processingOrders}
-          </h2>
-
-        </div>
-
-
-
-
-
-
-        <div className="rounded-xl border p-5">
-
-          <p className="text-gray-500">
-            Изпратени
-          </p>
-
-          <h2 className="text-3xl font-bold">
-            {sentOrders}
-          </h2>
-
-        </div>
-
-
-
-
-
-
-        <div className="rounded-xl border p-5">
-
-          <p className="text-gray-500">
-            Завършени
-          </p>
-
-          <h2 className="text-3xl font-bold">
-            {completedOrders}
-          </h2>
-
-        </div>
-
-
-      </div>
-
-
-
-
-
+      <section className="admin-stats" aria-label="Обобщение на поръчките">
+        {stats.map((stat) => (
+          <div className="admin-stat" key={stat.label}>
+            <p className="admin-stat-label">{stat.label}</p>
+            <p className="admin-stat-value">{stat.value}</p>
+          </div>
+        ))}
+      </section>
 
       <OrdersFilter />
 
-
-
-
-
-
-      <h2 className="mb-6 mt-8 text-3xl font-bold">
-        Поръчки
-      </h2>
-
-
-
-
-
+      <div className="mt-10 flex items-end justify-between gap-4">
+        <div>
+          <p className="admin-eyebrow">Последна активност</p>
+          <h2 className="admin-section-title !mt-0 !mb-0">Поръчки</h2>
+        </div>
+        <span className="text-xs text-[#8a847a]">{orders.length} резултата</span>
+      </div>
 
       {orders.length === 0 ? (
-
-        <p className="text-gray-500">
-          Няма поръчки.
-        </p>
-
-
+        <div className="admin-order-card mt-5 text-center">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#f1ece4] text-[#8b7864]">—</div>
+          <h3 className="font-semibold text-[#302d27]">Все още няма поръчки</h3>
+          <p className="mt-1 text-sm text-[#827c72]">Когато клиент направи поръчка, тя ще се появи тук.</p>
+        </div>
       ) : (
-
-
-        <div className="space-y-6">
-
-
+        <div className="space-y-5">
           {orders.map((order) => {
-
-
             const products = JSON.parse(order.products) as Array<{
               id: number;
               name: string;
@@ -287,164 +97,60 @@ export default async function OrdersPage({
               color?: string;
             }>;
 
-
-
             return (
-
-
-              <div
-                key={order.id}
-                className="rounded-xl border p-6"
-              >
-
-
-                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-
-
-                  <div className="flex items-center gap-4">
-
-
-                    <h3 className="text-xl font-bold">
-                      Поръчка #{order.id}
-                    </h3>
-
-
-
-                    <span
-                      className={`rounded-full px-4 py-1 text-sm font-bold ${getStatusStyle(order.status)}`}
-                    >
-
-                      {order.status}
-
-                    </span>
-
-
+              <article key={order.id} className="admin-order-card">
+                <div className="flex flex-col gap-4 border-b border-[#ebe6dd] pb-5 md:flex-row md:items-center md:justify-between">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#9a8975]">Поръчка #{order.id}</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-3">
+                      <h3 className="text-xl font-semibold text-[#282620]">{order.name}</h3>
+                      <span className={`rounded-full px-3 py-1 text-xs font-semibold ${getStatusStyle(order.status)}`}>{order.status}</span>
+                    </div>
                   </div>
-
-
-
-
-                  <OrderStatus
-                    id={order.id}
-                    currentStatus={order.status}
-                  />
-
-
+                  <OrderStatus id={order.id} currentStatus={order.status} />
                 </div>
 
+                <div className="grid gap-6 py-5 md:grid-cols-2">
+                  <div className="space-y-3 text-sm text-[#555149]">
+                    <p><span className="font-semibold text-[#302d27]">Email:</span> {order.email}</p>
+                    <p><span className="font-semibold text-[#302d27]">Телефон:</span> {order.phone}</p>
+                    <p><span className="font-semibold text-[#302d27]">Адрес:</span> {order.city}, {order.address}</p>
+                    <p><span className="font-semibold text-[#302d27]">Куриер:</span> {order.courier || "Няма избран"}</p>
+                    <p><span className="font-semibold text-[#302d27]">Доставка:</span> {order.deliveryType || "Няма избрана"}</p>
+                  </div>
+                  <div className="md:text-right">
+                    <p className="text-xs uppercase tracking-[.14em] text-[#91897e]">Стойност на поръчката</p>
+                    <p className="mt-1 text-3xl font-semibold tracking-tight text-[#282620]">{order.total.toFixed(2)} €</p>
+                  </div>
+                </div>
 
-
-
-
-                <div className="mt-5 space-y-2">
-
-
-                  <p>
-                    <b>Име:</b> {order.name}
-                  </p>
-
-
-                  <p>
-                    <b>Email:</b> {order.email}
-                  </p>
-
-
-                  <p>
-                    <b>Телефон:</b> {order.phone}
-                  </p>
-
-
-                  <p>
-                    <b>Адрес:</b> {order.city}, {order.address}
-                  </p>
-
-
-                  <p>
-                    <b>Куриер:</b> {order.courier || "Няма избран"}
-                  </p>
-
-
-                  <p>
-                    <b>Доставка:</b> {order.deliveryType || "Няма избрана"}
-                  </p>
-
-
-                  <p>
-                    <b>Сума:</b> {order.total.toFixed(2)} €
-                  </p>
-
-
-
-
-                  <p className="mt-5 font-bold">
-                    Продукти:
-                  </p>
-
-
-
-
-                  <div className="rounded bg-gray-100 p-4 text-black">
-
-
+                <div className="border-t border-[#ebe6dd] pt-5">
+                  <p className="mb-3 text-xs font-bold uppercase tracking-[.14em] text-[#81796e]">Продукти в поръчката</p>
+                  <div className="admin-order-products">
                     {products.map((product, index) => (
-
-                      <div
-                        key={`${product.id}-${index}`}
-                        className="mb-4 border-b pb-3"
-                      >
-
-                        <p className="font-semibold">
-                          {product.name} × {product.quantity}
-                        </p>
-
-
-                        {product.size && (
-                          <p>
-                            Размер: {product.size}
+                      <div key={`${product.id}-${index}`} className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e5ded3] py-3 last:border-0 last:pb-0 first:pt-0">
+                        <div>
+                          <p className="font-semibold">{product.name}</p>
+                          <p className="mt-1 text-xs text-[#777168]">
+                            {product.size ? `Размер: ${product.size}` : ""}
+                            {product.size && product.color ? " · " : ""}
+                            {product.color ? `Цвят: ${product.color}` : ""}
                           </p>
-                        )}
-
-
-                        {product.color && (
-                          <p>
-                            Цвят: {product.color}
-                          </p>
-                        )}
-
+                        </div>
+                        <span className="text-sm font-semibold">× {product.quantity}</span>
                       </div>
-
                     ))}
-
-
                   </div>
-
-
-
-
-                  <DeleteOrder id={order.id}/>
-
-
                 </div>
 
-
-              </div>
-
-
+                <div className="mt-5 flex justify-end">
+                  <DeleteOrder id={order.id} />
+                </div>
+              </article>
             );
-
-
           })}
-
-
         </div>
-
-
       )}
-
-
-
     </main>
-
   );
-
 }

@@ -19,8 +19,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Elayen Fashion",
-  description: "Online Fashion Store",
+  title: "ELAYEN — Modern Essentials",
+  description: "Подбрана мода с изчистен дизайн, характер и внимание към детайла.",
 };
 
 export default function RootLayout({
@@ -29,19 +29,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="bg"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col bg-black text-white">
+    <html lang="bg" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col bg-[#f7f5f0] text-[#20201d]">
         <WishlistProvider>
           <CartProvider>
             <Navbar />
-
-            <main className="flex-1">
-              {children}
-            </main>
-
+            <main className="flex-1">{children}</main>
             <Footer />
           </CartProvider>
         </WishlistProvider>

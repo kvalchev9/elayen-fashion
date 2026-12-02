@@ -2,157 +2,46 @@ import Link from "next/link";
 
 export default function Footer() {
   return (
-    <footer className="border-t bg-white text-gray-800">
-
-      <div className="mx-auto grid max-w-7xl gap-10 px-8 py-16 md:grid-cols-4">
-
+    <footer className="site-footer">
+      <div className="site-footer-inner">
         <div>
-          <h3 className="mb-4 text-2xl font-bold tracking-widest text-black">
-            ELAYEN
-          </h3>
-
-          <p className="leading-relaxed text-gray-600">
-            Минималистична мода с премиум качество и модерен стил.
+          <Link href="/" className="footer-brand">ELAYEN</Link>
+          <p className="mt-5 max-w-xs text-sm leading-7 text-[#777168]">
+            Модерна естетика. Изчистени линии. Подбрани модели с характер.
           </p>
         </div>
 
-
         <div>
-          <h4 className="mb-5 font-bold text-black">
-            Пазаруване
-          </h4>
-
-          <div className="flex flex-col gap-3">
-
-            <Link
-              href="/products?category=Дамски"
-              className="hover:text-black"
-            >
-              Дамски
-            </Link>
-
-            <Link
-              href="/products?category=Мъжки"
-              className="hover:text-black"
-            >
-              Мъжки
-            </Link>
-
-            <Link
-              href="/products?category=Аксесоари"
-              className="hover:text-black"
-            >
-              Аксесоари
-            </Link>
-
-            <Link
-              href="/products"
-              className="hover:text-black"
-            >
-              Всички продукти
-            </Link>
-
+          <h4 className="footer-heading">Пазаруване</h4>
+          <div className="footer-links">
+            <Link className="footer-link" href="/products?category=Дамски">Дамски</Link>
+            <Link className="footer-link" href="/products?category=Мъжки">Мъжки</Link>
+            <Link className="footer-link" href="/products?category=Аксесоари">Аксесоари</Link>
+            <Link className="footer-link" href="/products">Всички продукти</Link>
           </div>
         </div>
 
-
-
         <div>
-          <h4 className="mb-5 font-bold text-black">
-            Информация
-          </h4>
-
-          <div className="flex flex-col gap-3">
-
-            <Link href="/about" className="hover:text-black">
-              За нас
-            </Link>
-
-            <Link href="/contact" className="hover:text-black">
-              Контакти
-            </Link>
-
-            <Link href="/delivery" className="hover:text-black">
-              Доставка
-            </Link>
-
-            <Link href="/returns" className="hover:text-black">
-              Връщане
-            </Link>
-
+          <h4 className="footer-heading">Информация</h4>
+          <div className="footer-links">
+            <Link className="footer-link" href="/about">За нас</Link>
+            <Link className="footer-link" href="/contact">Контакти</Link>
+            <Link className="footer-link" href="/delivery">Доставка</Link>
+            <Link className="footer-link" href="/returns">Връщане</Link>
           </div>
         </div>
 
-
-
         <div>
-          <h4 className="mb-5 font-bold text-black">
-            Контакти
-          </h4>
-
-
-          <div className="flex flex-col gap-3">
-
-            <a
-              href="mailto:info@elayen.eu"
-              className="hover:text-black"
-            >
-              info@elayen.eu
-            </a>
-
-
-            <a
-              href="tel:+359000000000"
-              className="hover:text-black"
-            >
-              +359 00 000 0000
-            </a>
-
-
-            <a
-              href="https://instagram.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-black"
-            >
-              Instagram
-            </a>
-
-
-            <a
-              href="https://facebook.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-black"
-            >
-              Facebook
-            </a>
-
-
-            <a
-              href="https://tiktok.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-black"
-            >
-              TikTok
-            </a>
-
+          <h4 className="footer-heading">Свържи се с нас</h4>
+          <div className="footer-links">
+            <a className="footer-link" href="mailto:office@elayen.eu">office@elayen.eu</a>
+            <a className="footer-link" href="tel:+359896172213">+359 896 17 22 13</a>
+            <a className="footer-link" href="https://www.instagram.com/elyaen9/" target="_blank" rel="noopener noreferrer">Instagram</a>
+            <a className="footer-link" href="https://www.facebook.com/profile.php?id=100056484817103&locale=bg_BG" target="_blank" rel="noopener noreferrer">Facebook</a>
           </div>
-
         </div>
-
       </div>
-
-
-
-      <div className="border-t py-6 text-center text-sm text-gray-500">
-
-        © 2026 ELAYEN. Всички права запазени.
-
-      </div>
-
-
+      <div className="footer-bottom">© 2026 ELAYEN. Всички права запазени.</div>
     </footer>
   );
 }

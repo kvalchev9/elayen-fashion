@@ -1,8 +1,11 @@
+import { put } from "@vercel/blob";
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/admin-session";
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
+export const runtime = "nodejs";
+
+const MAX_FILE_SIZE = 4 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 function hasValidImageSignature(bytes: Uint8Array, mimeType: string): boolean {
@@ -24,16 +27,12 @@ function hasValidImageSignature(bytes: Uint8Array, mimeType: string): boolean {
 
 export async function POST(request: Request) {
   if (!(await isAdminRequest(request))) {
-    return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ success: false, error: "Неоторизиран достъп" }, { status: 401 });
   }
 
-  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
-  const apiKey = process.env.CLOUDINARY_API_KEY;
-  const apiSecret = process.env.CLOUDINARY_API_SECRET;
-
-  if (!cloudName || !apiKey || !apiSecret) {
+  if (!process.env.BLOB_READ_WRITE_TOKEN) {
     return NextResponse.json(
-      { success: false, error: "Качването на снимки не е конфигурирано" },
+      { success: false, error: "Хранилището за снимки не е конфигурирано" },
       { status: 503 },
     );
   }
@@ -49,7 +48,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: "Разрешени са JPG, PNG и WebP снимки" }, { status: 400 });
     }
     if (file.size <= 0 || file.size > MAX_FILE_SIZE) {
-      return NextResponse.json({ success: false, error: "Максималният размер е 5 MB" }, { status: 400 });
+      return NextResponse.json({ success: false, error: "Максималният размер е 4 MB" }, { status: 400 });
     }
 
     const bytes = new Uint8Array(await file.arrayBuffer());
@@ -57,31 +56,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: "Файлът не е валидно изображение" }, { status: 400 });
     }
 
-    const timestamp = Math.floor(Date.now() / 1000);
-    const folder = "elayen/products";
-    const signature = createHash("sha1")
-      .update("folder=" + folder + "&timestamp=" + timestamp + apiSecret)
-      .digest("hex");
+    const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g, "-").slice(-100);
+    const digest = createHash("sha256").update(bytes).digest("hex").slice(0, 12);
+    const blob = await put("products/" + digest + "-" + safeName, new Blob([bytes], { type: file.type }), {
+      access: "public",
+      addRandomSuffix: true,
+      contentType: file.type,
+    });
 
-    const uploadData = new FormData();
-    uploadData.append("file", new Blob([bytes], { type: file.type }), file.name);
-    uploadData.append("api_key", apiKey);
-    uploadData.append("timestamp", String(timestamp));
-    uploadData.append("folder", folder);
-    uploadData.append("signature", signature);
-
-    const uploadResponse = await fetch(
-      "https://api.cloudinary.com/v1_1/" + encodeURIComponent(cloudName) + "/image/upload",
-      { method: "POST", body: uploadData },
-    );
-
-    const result = await uploadResponse.json() as { secure_url?: string; error?: { message?: string } };
-    if (!uploadResponse.ok || !result.secure_url) {
-      console.error("CLOUDINARY_UPLOAD_ERROR", result.error?.message ?? uploadResponse.status);
-      return NextResponse.json({ success: false, error: "Качването на снимката не беше успешно" }, { status: 502 });
-    }
-
-    return NextResponse.json({ success: true, url: result.secure_url });
+    return NextResponse.json({ success: true, url: blob.url }, { status: 201 });
   } catch (error) {
     console.error("IMAGE_UPLOAD_ERROR", error);
     return NextResponse.json({ success: false, error: "Грешка при качването на снимката" }, { status: 500 });
