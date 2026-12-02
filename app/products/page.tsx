@@ -6,6 +6,7 @@ import ProductFilters from "@/components/ProductFilters";
 type Props = {
   searchParams: Promise<{
     category?: string;
+    subcategory?: string;
     sort?: string;
     min?: string;
     max?: string;
@@ -19,7 +20,7 @@ function normalizeSearch(value: string) {
 }
 
 export default async function ProductsPage({ searchParams }: Props) {
-  const { category, sort, min, max, sale, q } = await searchParams;
+  const { category, subcategory, sort, min, max, sale, q } = await searchParams;
   const query = typeof q === "string" ? q.trim().slice(0, 100) : "";
   const normalizedQuery = normalizeSearch(query);
 
@@ -48,6 +49,10 @@ export default async function ProductsPage({ searchParams }: Props) {
 
   if (category) {
     filteredProducts = filteredProducts.filter((product) => product.category === category);
+  }
+
+  if (subcategory) {
+    filteredProducts = filteredProducts.filter((product) => product.subcategory === subcategory);
   }
 
   if (min) {
@@ -99,7 +104,7 @@ export default async function ProductsPage({ searchParams }: Props) {
       </div>
 
       <div className="products-layout">
-        <ProductFilters category={category} />
+        <ProductFilters category={category} subcategory={subcategory} />
         <ProductGrid
           products={filteredProducts.map((product) => ({
             ...product,
