@@ -24,6 +24,7 @@ export default async function ProductsPage({ searchParams }: Props) {
   const normalizedQuery = normalizeSearch(query);
 
   const products = await prisma.product.findMany({
+    include: { images: { orderBy: { sortOrder: "asc" } } },
     orderBy: { createdAt: "desc" },
   });
 
@@ -77,32 +78,33 @@ export default async function ProductsPage({ searchParams }: Props) {
       break;
   }
 
+  const pageTitle = normalizedQuery
+    ? `Резултати за „${query}“`
+    : sale === "true"
+      ? "Намаления"
+      : category ?? "Всички продукти";
+
   return (
-    <main className="mx-auto max-w-7xl px-8 py-16">
-      <div className="mb-10 flex flex-wrap items-center justify-between gap-5">
+    <main className="products-page mx-auto max-w-7xl px-6 py-12 md:px-8 md:py-16">
+      <div className="products-page-heading">
         <div>
-          <h1 className="text-4xl font-bold">
-            {normalizedQuery
-              ? `Резултати за „${query}“`
-              : sale === "true"
-                ? "Намаления"
-                : category ?? "Всички продукти"}
-          </h1>
-          {normalizedQuery && (
-            <p className="mt-2 text-sm text-[#777168]">
-              {filteredProducts.length > 0
-                ? `${filteredProducts.length} налични ${filteredProducts.length === 1 ? "продукт" : "продукта"}`
-                : "Няма налични продукти по това търсене."}
-            </p>
-          )}
+          <p className="products-eyebrow">ELAYEN · ОТКРИЙ СВОЯ СТИЛ</p>
+          <h1 className="products-page-title">{pageTitle}</h1>
+          <p className="products-result-count">
+            {filteredProducts.length} {filteredProducts.length === 1 ? "продукт" : "продукта"}
+            {normalizedQuery ? " в резултатите" : " в селекцията"}
+          </p>
         </div>
         <SortSelect />
       </div>
 
-      <div className="grid gap-10 lg:grid-cols-[260px_1fr]">
+      <div className="products-layout">
         <ProductFilters category={category} />
         <ProductGrid
-          products={filteredProducts}
+          products={filteredProducts.map((product) => ({
+            ...product,
+            secondaryImage: product.images[1]?.url ?? null,
+          }))}
           emptyMessage={
             normalizedQuery
               ? "Не открихме налични продукти, които да отговарят на търсенето. Опитай с друга дума."
