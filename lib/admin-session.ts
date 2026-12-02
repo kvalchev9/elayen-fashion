@@ -1,5 +1,5 @@
 const SESSION_COOKIE = "admin_auth";
-export const ADMIN_SESSION_TTL_SECONDS = 60 * 60 * 8;
+export const ADMIN_SESSION_TTL_SECONDS = 60 * 60 * 2;
 
 const encoder = new TextEncoder();
 
