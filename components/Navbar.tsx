@@ -23,6 +23,8 @@ export default function Navbar() {
   const [unreadOrders, setUnreadOrders] = useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     fetch("/api/admin/check", { cache: "no-store" })
@@ -120,7 +122,7 @@ export default function Navbar() {
         </nav>
 
         <div className="nav-actions">
-          <Link href="/products" className="nav-icon" aria-label="Търсене"><Search size={19} /></Link>
+          <button type="button" className="nav-icon" aria-label={searchOpen ? "Затвори търсенето" : "Отвори търсенето"} aria-expanded={searchOpen} aria-controls="site-search-panel" onClick={() => setSearchOpen((open) => !open)}><Search size={19} /></button>
           <Link href="/wishlist" className="nav-icon" aria-label="Любими">
             <Heart size={19} />
             {wishlist.length > 0 && <span className="absolute -right-1 -top-1 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#9b8064] px-1 text-[10px] font-bold text-white">{wishlist.length}</span>}
@@ -150,6 +152,23 @@ export default function Navbar() {
           )}
         </div>
       </div>
+
+      {searchOpen && (
+        <form id="site-search-panel" role="search" className="site-search-panel" onSubmit={(event) => {
+          event.preventDefault();
+          const query = searchQuery.trim();
+          if (!query) return;
+          setSearchOpen(false);
+          setMobileOpen(false);
+          router.push(`/products?q=${encodeURIComponent(query)}`);
+        }}>
+          <label htmlFor="site-product-search" className="sr-only">Търси продукти</label>
+          <Search size={19} aria-hidden="true" />
+          <input id="site-product-search" type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Какво търсиш? Например: риза" autoFocus autoComplete="off" />
+          <button type="submit" disabled={!searchQuery.trim()}>Търси</button>
+          <button type="button" className="site-search-close" onClick={() => setSearchOpen(false)} aria-label="Затвори търсенето">×</button>
+        </form>
+      )}
 
       {mobileOpen && (
         <nav className="mobile-nav" aria-label="Мобилна навигация">
