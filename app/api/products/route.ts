@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { isAdminRequest } from "@/lib/admin-session";
+import { isValidProductCategory } from "@/lib/product-categories";
 
 type ProductInput = {
   name: string;
@@ -8,6 +9,7 @@ type ProductInput = {
   oldPrice: number | null;
   stock: number;
   category: string;
+  subcategory: string;
   sizes: string;
   colors: string;
   image: string;
@@ -31,6 +33,7 @@ function parseProductInput(value: unknown): ProductInput | null {
   const body = value as Record<string, unknown>;
   const name = typeof body.name === "string" ? body.name.trim() : "";
   const category = typeof body.category === "string" ? body.category.trim() : "";
+  const subcategory = typeof body.subcategory === "string" ? body.subcategory.trim() : "";
   const sizes = typeof body.sizes === "string" ? body.sizes.trim() : "";
   const colors = typeof body.colors === "string" ? body.colors.trim() : "";
   const description = typeof body.description === "string" ? body.description.trim() : "";
@@ -41,7 +44,7 @@ function parseProductInput(value: unknown): ProductInput | null {
   const images = rawImages.filter((item): item is string => typeof item === "string").map((item) => item.trim());
 
   if (
-    !name || name.length > 160 || !category || category.length > 100 ||
+    !name || name.length > 160 || !category || category.length > 100 || !isValidProductCategory(category, subcategory) ||
     images.length < 1 || images.length > 20 || images.some((item) => !validImageUrl(item)) ||
     !Number.isFinite(price) || price < 0 || price > 1_000_000 ||
     (oldPrice !== null && (!Number.isFinite(oldPrice) || oldPrice < 0 || oldPrice > 1_000_000)) ||
@@ -49,7 +52,7 @@ function parseProductInput(value: unknown): ProductInput | null {
     sizes.length > 500 || colors.length > 500 || description.length > 5_000
   ) return null;
 
-  return { name, price, oldPrice, stock, category, sizes, colors, image: images[0], images, description };
+  return { name, price, oldPrice, stock, category, subcategory, sizes, colors, image: images[0], images, description };
 }
 
 export async function POST(request: Request) {
@@ -77,6 +80,7 @@ export async function POST(request: Request) {
         oldPrice: data.oldPrice,
         stock: data.stock,
         category: data.category,
+        subcategory: data.subcategory,
         sizes: data.sizes,
         colors: data.colors,
         description: data.description,
