@@ -103,9 +103,12 @@ export default function WishlistPage() {
       return { product, selection, existing };
     });
 
-    const exceedsStock = additions.some(({ product, existing }) =>
-      (existing?.quantity ?? 0) + 1 > product.stock
-    );
+    const exceedsStock = additions.some(({ product }) => {
+      const alreadyInCart = cart
+        .filter((line) => line.id === product.id)
+        .reduce((sum, line) => sum + line.quantity, 0);
+      return alreadyInCart + 1 > product.stock;
+    });
     if (exceedsStock) {
       setMessage("За някой от продуктите няма достатъчна наличност за добавяне. Провери количката.");
       return;
