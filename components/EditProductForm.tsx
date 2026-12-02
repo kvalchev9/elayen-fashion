@@ -4,6 +4,13 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 
+const SUBCATEGORIES: Record<string, string[]> = {
+  "Дамски": ["Рокли", "Дънки", "Панталони", "Поли", "Блузи и ризи", "Топове и бодита", "Пуловери и жилетки", "Сака", "Якета и палта", "Комплекти", "Гащеризони", "Къси панталони"],
+  "Мъжки": ["Тениски", "Ризи", "Дънки", "Панталони", "Суичъри и пуловери", "Якета", "Комплекти"],
+  "Аксесоари": ["Чанти", "Шапки", "Колани", "Бижута", "Очила", "Други"],
+};
+
+
 type Props = {
   product: {
     id: number;
@@ -12,6 +19,7 @@ type Props = {
     oldPrice: number | null;
     stock: number;
     category: string;
+    subcategory: string;
     image: string;
     images: string[];
     sizes: string;
@@ -39,6 +47,7 @@ export default function EditProductForm({ product }: Props) {
     oldPrice: product.oldPrice === null ? "" : String(product.oldPrice),
     stock: String(product.stock),
     category: product.category,
+    subcategory: product.subcategory,
     sizes: product.sizes,
     colors: product.colors,
     description: product.description ?? "",
@@ -58,7 +67,7 @@ export default function EditProductForm({ product }: Props) {
   }, [files]);
 
   function update(field: string, value: string) {
-    setForm((current) => ({ ...current, [field]: value }));
+    setForm((current) => ({ ...current, [field]: value, ...(field === "category" ? { subcategory: "" } : {}) }));
   }
 
   function removeExisting(index: number) {
@@ -117,7 +126,20 @@ export default function EditProductForm({ product }: Props) {
       <input required className="w-full" type="number" min="0" step="0.01" value={form.price} onChange={(e) => update("price", e.target.value)} placeholder="Цена (€)" />
       <input className="w-full" type="number" min="0" step="0.01" value={form.oldPrice} onChange={(e) => update("oldPrice", e.target.value)} placeholder="Стара цена (€)" />
       <input required className="w-full" type="number" min="0" step="1" value={form.stock} onChange={(e) => update("stock", e.target.value)} placeholder="Наличност" />
-      <input required className="w-full" value={form.category} onChange={(e) => update("category", e.target.value)} placeholder="Категория" />
+      <div>
+        <label className="admin-form-label">Основна категория</label>
+        <select required className="w-full" value={form.category} onChange={(e) => update("category", e.target.value)}>
+          <option value="">Избери категория</option>
+          {Object.keys(SUBCATEGORIES).map((category) => <option key={category} value={category}>{category}</option>)}
+        </select>
+      </div>
+      <div>
+        <label className="admin-form-label">Подкатегория</label>
+        <select required disabled={!form.category} className="w-full" value={form.subcategory} onChange={(e) => update("subcategory", e.target.value)}>
+          <option value="">Избери подкатегория</option>
+          {(SUBCATEGORIES[form.category] ?? []).map((item) => <option key={item} value={item}>{item}</option>)}
+        </select>
+      </div>
       <input className="w-full" value={form.sizes} onChange={(e) => update("sizes", e.target.value)} placeholder="Размери (S,M,L,XL)" />
       <input className="w-full" value={form.colors} onChange={(e) => update("colors", e.target.value)} placeholder="Цветове (Черен,Бял)" />
 
