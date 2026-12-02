@@ -1,10 +1,9 @@
 import Link from "next/link";
 import PriceFilter from "./PriceFilter";
-import { PRODUCT_SUBCATEGORIES } from "@/lib/product-categories";
 
-type ProductFiltersProps = { category?: string; subcategory?: string };
+type ProductFiltersProps = { category?: string; subcategory?: string; availableCategories: Record<string, string[]> };
 
-export default function ProductFilters({ category, subcategory }: ProductFiltersProps) {
+export default function ProductFilters({ category, subcategory, availableCategories }: ProductFiltersProps) {
   const linkClass = (value?: string) =>
     `block rounded-lg px-3 py-2 transition ${
       category === value || (!category && !value) ? "bg-white text-black font-semibold" : "hover:bg-[#eeeae3]"
@@ -21,12 +20,12 @@ export default function ProductFilters({ category, subcategory }: ProductFilters
         <h3 className="mb-3 text-xs font-bold uppercase tracking-[.12em] text-[#827b71]">Категория</h3>
         <ul className="space-y-1">
           <li><Link href="/products" className={linkClass()}>Всички</Link></li>
-          {(["Дамски", "Мъжки", "Аксесоари"] as const).map((value) => (
+          {(["Дамски", "Мъжки", "Аксесоари"] as const).filter((value) => (availableCategories[value]?.length ?? 0) > 0).map((value) => (
             <li key={value}>
               <Link href={`/products?category=${encodeURIComponent(value)}`} className={linkClass(value)}>{value}</Link>
               {category === value && (
                 <ul className="mt-1 space-y-1 border-l border-[#e6e1d8]">
-                  {(PRODUCT_SUBCATEGORIES[value] ?? []).map((item) => (
+                  {(availableCategories[value] ?? []).map((item) => (
                     <li key={item}><Link href={`/products?category=${encodeURIComponent(value)}&subcategory=${encodeURIComponent(item)}`} className={subcategoryLink(item)}>{item}</Link></li>
                   ))}
                 </ul>
