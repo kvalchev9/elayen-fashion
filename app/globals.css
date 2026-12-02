@@ -805,3 +805,30 @@ input::placeholder, textarea::placeholder { color: #99958d; }
   color: #fff !important;
   background-color: #806b56;
 }
+
+
+/* Site-wide contrast safeguards for primary and inverse actions */
+.button-primary,
+.button-primary:visited,
+.empty-state-cta,
+.empty-state-cta:visited,
+.site-search-panel > button[type="submit"],
+.admin-navigation-link.is-active,
+.product-card-badge,
+.product-card-quick-view {
+  color: #fffefa !important;
+}
+.button-primary:hover,
+.empty-state-cta:hover,
+.empty-state-cta:focus-visible,
+.site-search-panel > button[type="submit"]:hover {
+  color: #fffefa !important;
+}
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #806b56;
+  outline-offset: 3px;
+}
