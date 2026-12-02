@@ -248,6 +248,7 @@ export async function POST(request: Request) {
           id: product.id,
           name: product.name,
           price: product.price,
+          image: product.image,
           size: line.size,
           color: line.color,
           quantity: line.quantity,
