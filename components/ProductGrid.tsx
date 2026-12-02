@@ -7,6 +7,7 @@ type Product = {
   price: number;
   oldPrice: number | null;
   image: string;
+  secondaryImage?: string | null;
   category: string;
   description: string | null;
   stock: number;
@@ -24,19 +25,19 @@ export default function ProductGrid({
 }: ProductGridProps) {
   if (products.length === 0) {
     return (
-      <div className="flex min-h-64 flex-col items-center justify-center rounded-2xl border border-[#e5e0d7] bg-[#f7f5f0] px-8 py-12 text-center">
-        <span className="mb-4 text-xs font-semibold uppercase tracking-[0.28em] text-[#9a8970]">
+      <div className="flex min-h-64 flex-col items-center justify-center rounded-xl border border-[#e5e0d7] bg-[#fffefa] px-8 py-12 text-center">
+        <span className="mb-4 text-xs font-semibold uppercase tracking-[.28em] text-[#9a8970]">
           ELAYEN · НОВА СЕЛЕКЦИЯ
         </span>
-        <h2 className="mb-3 text-2xl font-semibold text-[#24221f]">
+        <h2 className="mb-3 font-serif text-2xl font-normal text-[#24221f]">
           Нещо красиво предстои
         </h2>
-        <p className="max-w-md text-base leading-7 text-[#716d66]">
+        <p className="max-w-md text-sm leading-7 text-[#716d66]">
           {emptyMessage}
         </p>
         <Link
           href="/products"
-          className="mt-7 inline-flex items-center justify-center rounded-lg bg-black px-6 py-3 font-medium !text-white shadow-sm transition-colors hover:bg-gray-800 hover:!text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+          className="mt-7 inline-flex items-center justify-center bg-[#282620] px-6 py-3 text-xs font-semibold uppercase tracking-[.12em] text-white transition-colors hover:bg-[#806b56]"
         >
           Разгледай продуктите
         </Link>
@@ -45,7 +46,7 @@ export default function ProductGrid({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3">
+    <div className="product-grid">
       {products.map((product) => (
         <ProductCard
           key={product.id}
@@ -54,6 +55,7 @@ export default function ProductGrid({
           price={product.price}
           oldPrice={product.oldPrice}
           image={product.image}
+          secondaryImage={product.secondaryImage}
           stock={product.stock}
         />
       ))}
