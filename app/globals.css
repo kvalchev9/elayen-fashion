@@ -832,3 +832,18 @@ textarea:focus-visible {
   outline: 2px solid #806b56;
   outline-offset: 3px;
 }
+
+
+/* Product-card quick-view CTA: dark surface with readable white label */
+.product-card-quick-view,
+.product-card-quick-view:visited {
+  background: #282620 !important;
+  color: #fffefa !important;
+  opacity: 1;
+}
+.product-card-quick-view:hover,
+.product-card-image:hover .product-card-quick-view,
+.product-card-image:focus-visible .product-card-quick-view {
+  background: #806b56 !important;
+  color: #fffefa !important;
+}
