@@ -31,6 +31,7 @@ export default async function EditProductPage({ params }: Props) {
           oldPrice: product.oldPrice ?? null,
           stock: product.stock,
           category: product.category,
+          subcategory: product.subcategory,
           image: product.image,
           images: product.images.map((item) => item.url),
           sizes: product.sizes,
