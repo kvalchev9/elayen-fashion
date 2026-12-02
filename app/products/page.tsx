@@ -15,7 +15,7 @@ type Props = {
 };
 
 function normalizeSearch(value: string) {
-  return value.normalize("NFC").toLocaleLowerCase("bg-BG").trim().replace(/\\s+/g, " ");
+  return value.normalize("NFC").toLocaleLowerCase("bg-BG").trim().replace(/\s+/g, " ");
 }
 
 export default async function ProductsPage({ searchParams }: Props) {
