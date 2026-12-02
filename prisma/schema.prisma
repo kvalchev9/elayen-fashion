@@ -31,6 +31,7 @@ model Product {
   stock       Int            @default(0)
   image       String
   category    String
+  subcategory String   @default("")
   sizes       String         @default("")
   colors      String         @default("")
   description String?
