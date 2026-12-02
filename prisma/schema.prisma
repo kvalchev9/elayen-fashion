@@ -48,3 +48,22 @@ model ProductImage {
 
   @@index([productId, sortOrder])
 }
+
+
+model AdminLoginAttempt {
+  ipHash          String   @id
+  attempts        Int      @default(0)
+  windowStartedAt DateTime @default(now())
+  blockedUntil    DateTime?
+  updatedAt       DateTime @updatedAt
+}
+
+model AdminAuthLog {
+  id        String   @id @default(cuid())
+  ipHash    String
+  event     String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([ipHash, createdAt])
+}
