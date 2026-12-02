@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PriceFilter from "./PriceFilter";
+import { PRODUCT_SUBCATEGORIES } from "@/lib/product-categories";
 
 type ProductFiltersProps = { category?: string; subcategory?: string; availableCategories: Record<string, string[]> };
 
@@ -20,12 +21,12 @@ export default function ProductFilters({ category, subcategory, availableCategor
         <h3 className="mb-3 text-xs font-bold uppercase tracking-[.12em] text-[#827b71]">Категория</h3>
         <ul className="space-y-1">
           <li><Link href="/products" className={linkClass()}>Всички</Link></li>
-          {(["Дамски", "Мъжки", "Аксесоари"] as const).filter((value) => (availableCategories[value]?.length ?? 0) > 0).map((value) => (
+          {(["Дамски", "Мъжки", "Аксесоари"] as const).map((value) => (
             <li key={value}>
               <Link href={`/products?category=${encodeURIComponent(value)}`} className={linkClass(value)}>{value}</Link>
               {category === value && (
                 <ul className="mt-1 space-y-1 border-l border-[#e6e1d8]">
-                  {(availableCategories[value] ?? []).map((item) => (
+                  {(availableCategories[value]?.length ? availableCategories[value] : PRODUCT_SUBCATEGORIES[value] ?? []).map((item) => (
                     <li key={item}><Link href={`/products?category=${encodeURIComponent(value)}&subcategory=${encodeURIComponent(item)}`} className={subcategoryLink(item)}>{item}</Link></li>
                   ))}
                 </ul>
