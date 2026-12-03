@@ -108,7 +108,7 @@ export default function Navbar() {
           {mobileOpen ? <X size={21} /> : <Menu size={21} />}
         </button>
 
-        <Link href="/" className="brand-mark" aria-label="ELAYEN — Начало">ELAYEN</Link>
+        <Link href="/" className="brand-mark christmas-brand" aria-label="ELAYEN — Начало"><span className="christmas-brand-garland" aria-hidden="true">✦ <i>●</i> ✧ <i>●</i> ✦</span><span>ELAYEN</span><span className="christmas-brand-lights" aria-hidden="true">✧ · ✦ · ✧</span></Link>
 
         <nav className="site-nav" aria-label="Основна навигация">
           {links.map((link) => <Link key={link.href} href={link.href}>{link.label}</Link>)}
