@@ -1,3 +1,32 @@
+/* Clear stock status directly on product imagery */
+.product-card-image.is-out-of-stock::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: rgba(24, 23, 21, .28);
+  pointer-events: none;
+}
+.product-card-image.is-out-of-stock .product-card-stock {
+  z-index: 2;
+  top: 50%;
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 12px 18px;
+  border: 1px solid rgba(255, 254, 250, .85);
+  background: rgba(40, 38, 32, .94);
+  color: #fffefa;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .16em;
+  white-space: nowrap;
+}
+.product-card-image.is-out-of-stock .product-card-quick-view {
+  display: none;
+}
+
 @import "tailwindcss";
 
 :root {
