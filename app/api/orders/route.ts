@@ -20,7 +20,9 @@ function escapeHtml(value: string): string {
 }
 
 type EmailProduct = {
+  id: number;
   name: string;
+  image: string;
   quantity: number;
   size: string;
   color: string;
@@ -58,14 +60,26 @@ function renderOrderEmail({
       item.color ? "Цвят: " + escapeHtml(item.color) : "",
     ].filter(Boolean).join(" &nbsp;·&nbsp; ");
 
+    const productUrl = `https://elayen.eu/products/${item.id}`;
+    const imageUrl = /^https?:\\/\\//i.test(item.image) ? item.image : "";
+    const productLink = escapeHtml(productUrl);
+
     return `
       <tr>
-        <td style="padding:18px 0;border-bottom:1px solid #eee9e2;font-family:Arial,sans-serif;">
-          <div style="font-size:14px;font-weight:600;color:#242321;">${escapeHtml(item.name)}</div>
+        <td style="padding:16px 10px 16px 0;border-bottom:1px solid #eee9e2;width:104px;">
+          <a href="${productLink}" target="_blank" style="text-decoration:none;">
+            ${imageUrl ? `<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(item.name)}" width="88" style="display:block;width:88px;height:112px;object-fit:cover;border:0;background:#f5f3ef;" />` : ""}
+          </a>
+        </td>
+        <td valign="top" style="padding:16px 0;border-bottom:1px solid #eee9e2;font-family:Arial,sans-serif;">
+          <div style="font-size:14px;font-weight:600;color:#242321;line-height:21px;">
+            <a href="${productLink}" target="_blank" style="color:#242321;text-decoration:underline;">${escapeHtml(item.name)}</a>
+          </div>
           <div style="font-size:12px;line-height:20px;color:#77736d;margin-top:5px;">${variants}</div>
           <div style="font-size:12px;color:#77736d;margin-top:4px;">Количество: ${item.quantity}</div>
+          <a href="${productLink}" target="_blank" style="display:inline-block;margin-top:8px;font-size:11px;color:#75634d;text-decoration:underline;">Виж продукта</a>
         </td>
-        <td align="right" valign="top" style="padding:18px 0;border-bottom:1px solid #eee9e2;white-space:nowrap;font-family:Arial,sans-serif;font-size:14px;font-weight:600;color:#242321;">
+        <td align="right" valign="top" style="padding:16px 0 16px 8px;border-bottom:1px solid #eee9e2;white-space:nowrap;font-family:Arial,sans-serif;font-size:14px;font-weight:600;color:#242321;">
           ${(item.price * item.quantity).toFixed(2)} €
         </td>
       </tr>`;
