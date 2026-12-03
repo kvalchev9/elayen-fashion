@@ -2,9 +2,9 @@ type Props = { description: string | null };
 
 function cleanLine(value: string) {
   return value
-    .replace(/^[\\s•·▪◦✦✨⭐️*_–—-]+/, "")
+    .replace(/^[\s•·▪◦✦✨⭐️*_–—-]+/, "")
     .replace(/[✨💜🤍🖤⭐️]+$/u, "")
-    .replace(/\\s+/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
@@ -14,39 +14,38 @@ function isNoise(value: string) {
 
 export default function ProductDescription({ description }: Props) {
   const source = (description ?? "")
-    .replace(/\\r\\n?/g, "\\n")
-    .replace(/\\u00a0/g, " ")
+    .replace(/\r\n?/g, "\n")
+    .replace(/\u00a0/g, " ")
     .trim();
 
   if (!source) return null;
 
-  // Only explicit section labels start the details list. Decorative stars are
-  // separators, not section headings; treating every star as a heading split
-  // the model description into the details column.
+  // Decorative stars are separators, not section headings. Only explicit
+  // labels start the details list; otherwise the model copy gets split apart.
   const normalized = source
-    .replace(/\\s*(?:ДЕТАЙЛИ НА ПРОДУКТА|ДЕТАЙЛИ|АКЦЕНТИ)\\s*:?\\s*/giu, "\\n__DETAILS__\\n")
-    .replace(/\\s*(?:__)?DETAILS(?:__)?\\s*/giu, "\\n__DETAILS__\\n")
-    .replace(/\\s*[•✨⭐️]\\s*/gu, "\\n");
+    .replace(/\s*(?:ДЕТАЙЛИ НА ПРОДУКТА|ДЕТАЙЛИ|АКЦЕНТИ)\s*:?\s*/giu, "\n__DETAILS__\n")
+    .replace(/\s*(?:__)?DETAILS(?:__)?\s*/giu, "\n__DETAILS__\n")
+    .replace(/\s*[•✨⭐️]\s*/gu, "\n");
 
-  const lines = normalized.split(/\\n+/).map((line) => line.trim()).filter(Boolean);
+  const lines = normalized.split(/\n+/).map((line) => line.trim()).filter(Boolean);
   const markerIndex = lines.findIndex((line) => line === "__DETAILS__");
   const contentLines = markerIndex >= 0 ? lines.slice(0, markerIndex) : lines;
   const detailLines = markerIndex >= 0 ? lines.slice(markerIndex + 1) : [];
 
   const firstLine = contentLines[0] ?? "";
-  const intro = cleanLine(firstLine.replace(/^(?:За модела|Описание)\\s*:?\\s*/i, ""));
+  const intro = cleanLine(firstLine.replace(/^(?:За модела|Описание)\s*:?\s*/i, ""));
   const paragraphs = contentLines.slice(1).map(cleanLine).filter((line) => !isNoise(line));
   const details = detailLines
-    .flatMap((line) => line.split(/\\s+[–—]\\s+|\\s*;\\s*/))
+    .flatMap((line) => line.split(/\s+[–—]\s+|\s*;\s*/))
     .map(cleanLine)
     .filter((line) => !isNoise(line));
 
-  const legacyParts = intro.split(/Акценти\\s*:/i);
+  const legacyParts = intro.split(/Акценти\s*:/i);
   const finalIntro = cleanLine(legacyParts[0]);
   if (legacyParts[1]) {
     details.unshift(
       ...legacyParts[1]
-        .split(/\\s*[•;]\\s*|\\s+[–—]\\s+/)
+        .split(/\s*[•;]\s*|\s+[–—]\s+/)
         .map(cleanLine)
         .filter((line) => !isNoise(line)),
     );
