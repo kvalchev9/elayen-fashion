@@ -61,7 +61,7 @@ function renderOrderEmail({
     ].filter(Boolean).join(" &nbsp;·&nbsp; ");
 
     const productUrl = `https://elayen.eu/products/${item.id}`;
-    const imageUrl = /^https?:\\/\\//i.test(item.image) ? item.image : "";
+    const imageUrl = item.image.startsWith("https://") || item.image.startsWith("http://") ? item.image : "";
     const productLink = escapeHtml(productUrl);
 
     return `
@@ -146,7 +146,7 @@ function renderOrderEmail({
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 ${productRows}
                 <tr>
-                  <td style="padding:20px 0 8px;font-family:Arial,sans-serif;font-size:14px;font-weight:600;color:#242321;">Обща сума</td>
+                  <td colspan="2" style="padding:20px 0 8px;font-family:Arial,sans-serif;font-size:14px;font-weight:600;color:#242321;">Обща сума</td>
                   <td align="right" style="padding:20px 0 8px;font-family:Arial,sans-serif;font-size:19px;font-weight:700;color:#242321;white-space:nowrap;">${total.toFixed(2)} €</td>
                 </tr>
               </table>
