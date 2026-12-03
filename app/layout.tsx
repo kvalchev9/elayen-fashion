@@ -33,6 +33,9 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-[#f7f5f0] text-[#20201d] christmas-season">
         <WishlistProvider>
           <CartProvider>
+            <div className="christmas-snowfall" aria-hidden="true">
+              <i>❄</i><i>❅</i><i>✻</i><i>❄</i><i>❅</i><i>✧</i><i>❄</i><i>✻</i><i>❅</i><i>❄</i><i>✧</i><i>❅</i><i>❄</i><i>✻</i><i>❅</i><i>❄</i><i>✧</i><i>❅</i>
+            </div>
             <div className="christmas-announcement" role="note" aria-label="Празнично послание">
               <span className="christmas-announcement-star" aria-hidden="true">✦</span>
               <span>ПРАЗНИЧЕН СЕЗОН В ELAYEN</span>
