@@ -23,19 +23,19 @@ export default async function ProductPage({ params }: Props) {
     : product.image ? [product.image] : [];
 
   return (
-    <main className="mx-auto max-w-6xl px-8 py-16">
-      <div className="grid gap-10 md:grid-cols-2">
+    <main className="product-detail-page mx-auto max-w-6xl px-8 py-16">
+      <div className="product-detail-layout grid gap-10 md:grid-cols-2">
         <ProductGallery images={galleryImages} alt={product.name} />
-        <div>
-          <div className="flex items-start justify-between gap-4">
-            <h1 className="text-5xl font-bold">{product.name}</h1>
+        <div className="product-detail-content">
+          <div className="product-detail-title-row flex items-start justify-between gap-4">
+            <h1 className="product-detail-title">{product.name}</h1>
             <WishlistButton
               product={{ id: product.id, name: product.name, price: product.price, image: product.image }}
               className="inline-flex shrink-0 items-center justify-center rounded-full border border-[#e6e1d8] bg-white p-3 text-black shadow-sm transition hover:scale-105"
               iconSize={22}
             />
           </div>
-          <div className="mt-6">
+          <div className="product-detail-price mt-6">
             {product.oldPrice && product.oldPrice > product.price ? (
               <>
                 <div className="flex items-center gap-4">
@@ -50,8 +50,8 @@ export default async function ProductPage({ params }: Props) {
               <p className="text-3xl font-semibold">{product.price.toFixed(2)} €</p>
             )}
           </div>
-          <p className="mt-3 text-gray-500">{product.category}</p>
-          <div className="mt-6">
+          <p className="product-detail-category mt-3">{product.category}</p>
+          <div className="product-detail-stock mt-6">
             {product.stock > 0
               ? <p className="font-semibold text-green-600">Наличност: {product.stock} бр.</p>
               : <p className="font-semibold text-red-600">Изчерпан продукт</p>}
