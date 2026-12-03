@@ -915,3 +915,106 @@ textarea:focus-visible {
     background-position: center, center 38%;
   }
 }
+
+
+
+/* Christmas atmosphere enhancement — ornaments, warm lights and snowfall */
+.christmas-announcement {
+  min-height: 42px;
+  background:
+    radial-gradient(circle at 8% 50%, rgba(226,190,115,.95) 0 2px, transparent 3px),
+    radial-gradient(circle at 92% 50%, rgba(226,190,115,.95) 0 2px, transparent 3px),
+    #1d382d;
+  letter-spacing: .19em;
+}
+.christmas-season .site-header {
+  background: #fbf8f1;
+  box-shadow: 0 3px 18px rgba(43,54,39,.045);
+}
+.christmas-season .brand-mark {
+  color: #713b38;
+  letter-spacing: .32em;
+}
+.christmas-hero {
+  min-height: min(740px, 82vw);
+  background:
+    radial-gradient(ellipse at 86% 13%, rgba(255,255,255,.62), transparent 25%),
+    linear-gradient(135deg, #f1e8dc, #e7e2d4 60%, #d7d9ca);
+}
+.christmas-hero::before {
+  inset: 0 0 0 43%;
+  background-image:
+    radial-gradient(circle at 85% 14%, rgba(255,248,218,.95) 0 2px, transparent 3px),
+    radial-gradient(circle at 78% 24%, rgba(255,248,218,.85) 0 2px, transparent 3px),
+    radial-gradient(circle at 91% 34%, rgba(255,248,218,.9) 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 9%, rgba(255,248,218,.8) 0 2px, transparent 3px),
+    radial-gradient(ellipse at 78% 20%, rgba(255,255,255,.23), transparent 42%),
+    linear-gradient(90deg, rgba(238,231,220,.94) 0%, rgba(238,231,220,.35) 34%, rgba(28,48,38,.1) 100%),
+    url("https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=2000&q=88");
+  background-position: center, center, center, center, center, center, center 42%;
+  background-size: auto, auto, auto, auto, auto, auto, cover;
+}
+.christmas-hero::after {
+  content: "✦  MERRY  ✦";
+  right: -2vw;
+  bottom: -3vw;
+  color: rgba(255,250,235,.34);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(72px, 13vw, 190px);
+  font-weight: 400;
+  letter-spacing: .06em;
+}
+.christmas-hero .hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 15px;
+  border: 1px solid rgba(125,75,59,.25);
+  background: rgba(255,250,241,.72);
+  color: #815044;
+  font-size: 9px;
+  letter-spacing: .2em;
+}
+.christmas-hero .hero-title {
+  max-width: 760px;
+  color: #263a30;
+  text-shadow: 0 1px 0 rgba(255,255,255,.25);
+}
+.christmas-hero .hero-description {
+  color: #5e554a;
+  font-size: 15px;
+  line-height: 1.85;
+}
+.christmas-hero-button,
+.christmas-hero-button:visited {
+  background: #713b38;
+  box-shadow: 0 8px 22px rgba(89,43,39,.16);
+}
+.christmas-hero-button:hover { background: #1d382d; }
+.christmas-hero .hero-note {
+  color: #7a5a43;
+  letter-spacing: .1em;
+}
+.christmas-season .site-footer {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(184,147,90,.12) 0 2px, transparent 3px),
+    #e9e7dd;
+}
+@media (max-width: 700px) {
+  .christmas-announcement { min-height: 39px; }
+  .christmas-hero { min-height: 700px; }
+  .christmas-hero::before {
+    inset: 40% 0 0;
+    background-image:
+      radial-gradient(circle at 85% 14%, rgba(255,248,218,.95) 0 2px, transparent 3px),
+      radial-gradient(circle at 78% 24%, rgba(255,248,218,.85) 0 2px, transparent 3px),
+      radial-gradient(circle at 91% 34%, rgba(255,248,218,.9) 0 2px, transparent 3px),
+      linear-gradient(180deg, #eee7dc 0%, rgba(238,231,220,.12) 35%, rgba(28,48,38,.08) 100%),
+      url("https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=1100&q=85");
+    background-position: center, center, center, center, center 38%;
+    background-size: auto, auto, auto, auto, cover;
+  }
+  .christmas-hero .hero-title { font-size: clamp(47px, 11.5vw, 70px); }
+  .christmas-hero .hero-description { max-width: 330px; }
+  .christmas-hero::after { font-size: 17vw; bottom: 0; }
+}
