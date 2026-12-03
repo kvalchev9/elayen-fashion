@@ -4,6 +4,7 @@ export default function Hero() {
   return (
     <section className="hero-editorial christmas-hero" aria-labelledby="hero-title">
       <div className="hero-photo" aria-hidden="true" />
+      <div className="christmas-tree-decor" aria-hidden="true"><span>🎄</span><span>🎄</span><span>🎄</span></div>
       <div className="hero-copy">
         <span className="hero-kicker">✦ КОЛЕДА С ELAYEN · 2026 ✦</span>
         <h1 id="hero-title" className="hero-title">
