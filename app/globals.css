@@ -847,3 +847,71 @@ textarea:focus-visible {
   background: #806b56 !important;
   color: #fffefa !important;
 }
+
+
+/* Temporary ELAYEN Christmas Edition — isolated to the seasonal branch */
+.christmas-announcement {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  padding: 8px 18px;
+  background: #263a30;
+  color: #f7edda;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.christmas-announcement-star { color: #d7bd83; font-size: 11px; }
+.christmas-announcement-divider { color: #c8b17d; }
+.christmas-season .site-header {
+  border-bottom-color: rgba(91, 48, 47, .16);
+}
+.christmas-season .brand-mark { color: #4b2929; }
+.christmas-season .site-nav a:hover,
+.christmas-season .footer-link:hover { color: #8c4a43; }
+.christmas-hero {
+  background: #eee7dc;
+}
+.christmas-hero::before {
+  background-image:
+    linear-gradient(90deg, #eee7dc 0%, rgba(238,231,220,.96) 8%, rgba(238,231,220,.28) 51%, rgba(28,48,38,.14) 100%),
+    url("https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=2000&q=88");
+  background-position: center, center 42%;
+}
+.christmas-hero::after {
+  color: rgba(255,255,255,.25);
+}
+.christmas-hero .hero-kicker {
+  color: #805047;
+  letter-spacing: .24em;
+}
+.christmas-hero .hero-title { color: #332723; }
+.christmas-hero .hero-description { color: #62534a; }
+.christmas-hero .hero-note { color: #6d5947; }
+.christmas-hero-button,
+.christmas-hero-button:visited {
+  background: #713b38;
+  color: #fffaf0 !important;
+}
+.christmas-hero-button:hover {
+  background: #263a30;
+  color: #fffaf0 !important;
+}
+.christmas-season .site-footer {
+  background: #e9e7dd;
+  border-top-color: #d9d4c6;
+}
+@media (max-width: 700px) {
+  .christmas-announcement { min-height: 36px; gap: 7px; padding: 7px 10px; font-size: 7px; letter-spacing: .1em; }
+  .christmas-announcement-divider { display: none; }
+  .christmas-hero::before {
+    background-image:
+      linear-gradient(180deg, #eee7dc 0%, rgba(238,231,220,.18) 43%, rgba(28,48,38,.08) 100%),
+      url("https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=1100&q=85");
+    background-position: center, center 38%;
+  }
+}
