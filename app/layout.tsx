@@ -19,8 +19,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ELAYEN — Modern Essentials",
-  description: "Подбрана мода с изчистен дизайн, характер и внимание към детайла.",
+  title: "ELAYEN — Празнична селекция",
+  description: "Празнична селекция ELAYEN — стилни визии и специални моменти.",
 };
 
 export default function RootLayout({
@@ -30,9 +30,16 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="bg" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-[#f7f5f0] text-[#20201d]">
+      <body className="min-h-full flex flex-col bg-[#f7f5f0] text-[#20201d] christmas-season">
         <WishlistProvider>
           <CartProvider>
+            <div className="christmas-announcement" role="note" aria-label="Празнично послание">
+              <span className="christmas-announcement-star" aria-hidden="true">✦</span>
+              <span>ПРАЗНИЧЕН СЕЗОН В ELAYEN</span>
+              <span className="christmas-announcement-divider" aria-hidden="true">·</span>
+              <span>Подарете стил. Споделете топлина.</span>
+              <span className="christmas-announcement-star" aria-hidden="true">✦</span>
+            </div>
             <Navbar />
             <main className="flex-1">{children}</main>
             <Footer />
