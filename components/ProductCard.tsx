@@ -28,7 +28,7 @@ export default function ProductCard({
   return (
     <article className="product-card group">
       <div className="product-card-media">
-        <Link href={"/products/" + id} className="product-card-image" aria-label={`Виж ${title}`}>
+        <Link href={"/products/" + id} className={`product-card-image${stock === 0 ? " is-out-of-stock" : ""}`} aria-label={`Виж ${title}`}>
           {image ? (
             <Image
               src={image}
