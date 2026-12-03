@@ -2,26 +2,26 @@ import Link from "next/link";
 
 export default function Hero() {
   return (
-    <section className="hero-editorial" aria-labelledby="hero-title">
+    <section className="hero-editorial christmas-hero" aria-labelledby="hero-title">
       <div className="hero-photo" aria-hidden="true" />
       <div className="hero-copy">
-        <span className="hero-kicker">ELAYEN · Колекция 2026</span>
+        <span className="hero-kicker">ELAYEN · Празнична селекция</span>
         <h1 id="hero-title" className="hero-title">
-          Стилът е в
+          Магията е в
           <br />
           детайлите.
         </h1>
         <p className="hero-description">
-          Подбрани силуети, спокойни цветове и модерна елегантност за всеки ден.
+          Специални моменти, красиви срещи и стил, който остава. Открий своята празнична визия с ELAYEN.
         </p>
         <div className="hero-actions">
-          <Link href="/products" className="button-primary">
-            Разгледай колекцията
+          <Link href="/products" className="button-primary christmas-hero-button">
+            Открий празничната селекция
           </Link>
-          <span className="hero-note">Мода с характер. Всеки ден.</span>
+          <span className="hero-note">С топлина и стил · ELAYEN</span>
         </div>
       </div>
-      <span className="hero-index" aria-hidden="true">01 / 03</span>
+      <span className="hero-index" aria-hidden="true">SEASON · 2026</span>
     </section>
   );
 }
