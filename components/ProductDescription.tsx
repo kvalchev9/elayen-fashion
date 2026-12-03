@@ -1,31 +1,56 @@
 type Props = { description: string | null };
 
+function cleanLine(value: string) {
+  return value
+    .replace(/^[\s•·▪◦✦✨⭐️*_–—-]+/, "")
+    .replace(/[✨💜🤍🖤⭐️]+$/u, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export default function ProductDescription({ description }: Props) {
-  const normalizedDescription = description?.trim() ?? "";
+  const source = (description ?? "")
+    .replace(/\r\n?/g, "\n")
+    .replace(/\u00a0/g, " ")
+    .trim();
 
-  if (!normalizedDescription) return null;
+  if (!source) return null;
 
-  const parts = normalizedDescription
-    .split("•")
-    .map((part) => part.trim())
-    .filter(Boolean);
+  const normalized = source
+    .replace(/\s*(?:ДЕТАЙЛИ|ДЕТАЙЛИ НА ПРОДУКТА|АКЦЕНТИ)\s*:?\s*/giu, "\n__DETAILS__\n")
+    .replace(/\s*•\s*/g, "\n")
+    .replace(/\s*[✨⭐️]\s*/gu, "\n__DETAILS__\n");
 
-  const first = parts.shift() ?? "";
-  const introParts = first.split(/Акценти\s*:/i);
-  const intro = introParts[0].trim();
-  const firstDetail = introParts[1]?.trim();
-  const details = [firstDetail, ...parts].filter(
-    (part): part is string => Boolean(part)
-  );
+  const lines = normalized.split(/\n+/).map((line) => line.trim()).filter(Boolean);
+  const markerIndex = lines.findIndex((line) => line === "__DETAILS__");
+  const contentLines = markerIndex >= 0 ? lines.slice(0, markerIndex) : lines;
+  const detailLines = markerIndex >= 0 ? lines.slice(markerIndex + 1) : [];
+
+  const firstLine = contentLines[0] ?? "";
+  const intro = cleanLine(firstLine.replace(/^(?:За модела|Описание)\s*:?\s*/i, ""));
+  const paragraphs = contentLines.slice(1).map(cleanLine).filter(Boolean);
+  const details = detailLines
+    .flatMap((line) => line.split(/\s+[–—]\s+|\s*;\s*/))
+    .map(cleanLine)
+    .filter((line) => line && !/^__DETAILS__$/i.test(line));
+
+  const legacyParts = intro.split(/Акценти\s*:/i);
+  const finalIntro = cleanLine(legacyParts[0]);
+  if (legacyParts[1]) {
+    details.unshift(...legacyParts[1].split(/\s*[•;]\s*|\s+[–—]\s+/).map(cleanLine).filter(Boolean));
+  }
+
+  if (!finalIntro && paragraphs.length === 0 && details.length === 0) return null;
 
   return (
     <section className="product-description" aria-label="Описание на продукта">
-      <div className="product-description-heading">
-        <h2>За модела</h2>
-      </div>
-
-      {intro && <p className="product-description-intro">{intro}</p>}
-
+      <div className="product-description-heading"><h2>За модела</h2></div>
+      {finalIntro && <p className="product-description-intro">{finalIntro}</p>}
+      {paragraphs.length > 0 && (
+        <div className="product-description-copy">
+          {paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+        </div>
+      )}
       {details.length > 0 && (
         <div className="product-description-details">
           <h3>Детайли</h3>
@@ -33,7 +58,7 @@ export default function ProductDescription({ description }: Props) {
             {details.map((detail, index) => (
               <li key={index}>
                 <span className="product-description-check" aria-hidden="true">✦</span>
-                <span>{detail.replace(/[✨💜🤍🖤]+$/u, "").trim()}</span>
+                <span>{detail}</span>
               </li>
             ))}
           </ul>
