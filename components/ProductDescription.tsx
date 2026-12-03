@@ -35,10 +35,15 @@ export default function ProductDescription({ description }: Props) {
   const firstLine = contentLines[0] ?? "";
   const intro = cleanLine(firstLine.replace(/^(?:За модела|Описание)\s*:?\s*/i, ""));
   const paragraphs = contentLines.slice(1).map(cleanLine).filter((line) => !isNoise(line));
-  const details = detailLines
+  const parsedDetails = detailLines
     .flatMap((line) => line.split(/\s+[–—]\s+|\s*;\s*/))
     .map(cleanLine)
     .filter((line) => !isNoise(line));
+  // Some older product records put the long model copy after a legacy
+  // DETAILS__ marker. Render sentence-length copy as prose, not as a bullet.
+  const detailParagraphs = parsedDetails.filter((line) => line.length > 100);
+  paragraphs.push(...detailParagraphs);
+  const details = parsedDetails.filter((line) => line.length <= 100);
 
   const legacyParts = intro.split(/Акценти\s*:/i);
   const finalIntro = cleanLine(legacyParts[0]);
