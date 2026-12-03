@@ -145,7 +145,7 @@ export default function WishlistPage() {
         <div className="rounded-2xl border border-[#ded9cf] bg-white/50 px-6 py-16 text-center">
           <h2 className="text-xl font-semibold">Все още нямаш любими продукти</h2>
           <p className="mt-2 text-sm text-[#777168]">Натисни сърцето на продуктите, които харесваш, за да ги запазиш тук.</p>
-          <Link href="/products" className="mt-7 inline-flex rounded-lg bg-[#242321] px-6 py-3 text-sm font-semibold text-white transition hover:bg-black">Разгледай продуктите</Link>
+          <Link href="/products" className="mt-7 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#242321] px-6 py-3 text-sm font-semibold transition hover:bg-black" style={{ color: "#fffefa" }}><span style={{ color: "#fffefa" }}>Разгледай продуктите</span></Link>
         </div>
       ) : (
         <div className="grid items-start gap-8 lg:grid-cols-[1fr_320px]">

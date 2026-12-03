@@ -6,6 +6,7 @@ import ProductFilters from "@/components/ProductFilters";
 type Props = {
   searchParams: Promise<{
     category?: string;
+    subcategory?: string;
     sort?: string;
     min?: string;
     max?: string;
@@ -19,7 +20,7 @@ function normalizeSearch(value: string) {
 }
 
 export default async function ProductsPage({ searchParams }: Props) {
-  const { category, sort, min, max, sale, q } = await searchParams;
+  const { category, subcategory, sort, min, max, sale, q } = await searchParams;
   const query = typeof q === "string" ? q.trim().slice(0, 100) : "";
   const normalizedQuery = normalizeSearch(query);
 
@@ -50,6 +51,10 @@ export default async function ProductsPage({ searchParams }: Props) {
     filteredProducts = filteredProducts.filter((product) => product.category === category);
   }
 
+  if (subcategory) {
+    filteredProducts = filteredProducts.filter((product) => product.subcategory === subcategory);
+  }
+
   if (min) {
     const minPrice = Number(min);
     if (Number.isFinite(minPrice)) {
@@ -78,6 +83,14 @@ export default async function ProductsPage({ searchParams }: Props) {
       break;
   }
 
+  const availableCategories = Object.fromEntries(
+    Object.entries(products.reduce<Record<string, string[]>>((groups, product) => {
+      if (!groups[product.category]) groups[product.category] = [];
+      if (product.subcategory && !groups[product.category].includes(product.subcategory)) groups[product.category].push(product.subcategory);
+      return groups;
+    }, {})).map(([key, values]) => [key, values.sort((a, b) => a.localeCompare(b, "bg"))]),
+  );
+
   const pageTitle = normalizedQuery
     ? `Резултати за „${query}“`
     : sale === "true"
@@ -99,7 +112,7 @@ export default async function ProductsPage({ searchParams }: Props) {
       </div>
 
       <div className="products-layout">
-        <ProductFilters category={category} />
+        <ProductFilters category={category} subcategory={subcategory} availableCategories={availableCategories} />
         <ProductGrid
           products={filteredProducts.map((product) => ({
             ...product,

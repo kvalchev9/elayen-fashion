@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, Heart, ShoppingBag, User, Menu, X, LogOut } from "lucide-react";
+import { Search, Heart, ShoppingBag, Menu, X, LogOut } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -147,9 +147,7 @@ export default function Navbar() {
                 <span>{loggingOut ? "Изход..." : "Изход"}</span>
               </button>
             </div>
-          ) : (
-            <Link href="/admin/login" className="nav-icon" aria-label="Администрация"><User size={19} /></Link>
-          )}
+          ) : null}
         </div>
       </div>
 

@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma";
+import Image from "next/image";
+import Link from "next/link";
 import OrderStatus from "@/components/OrderStatus";
 import DeleteOrder from "@/components/DeleteOrder";
 import AdminNavigation from "@/components/AdminNavigation";
@@ -29,6 +31,19 @@ export default async function OrdersPage({ searchParams }: Props) {
     },
     orderBy: { createdAt: "desc" },
   });
+
+  const orderedProductIds = Array.from(new Set(orders.flatMap((order) => {
+    try {
+      return (JSON.parse(order.products) as Array<{ id: number }>).map((product) => product.id).filter(Number.isSafeInteger);
+    } catch {
+      return [];
+    }
+  })));
+  const catalogProducts = await prisma.product.findMany({
+    where: { id: { in: orderedProductIds } },
+    select: { id: true, image: true },
+  });
+  const productImageById = new Map(catalogProducts.map((product) => [product.id, product.image]));
 
   const allOrders = await prisma.order.findMany();
   const activeOrders = allOrders.filter((order) => order.status !== "Отказана");
@@ -95,6 +110,7 @@ export default async function OrdersPage({ searchParams }: Props) {
               quantity: number;
               size?: string;
               color?: string;
+              image?: string;
             }>;
 
             return (
@@ -128,16 +144,25 @@ export default async function OrdersPage({ searchParams }: Props) {
                   <p className="mb-3 text-xs font-bold uppercase tracking-[.14em] text-[#81796e]">Продукти в поръчката</p>
                   <div className="admin-order-products">
                     {products.map((product, index) => (
-                      <div key={`${product.id}-${index}`} className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e5ded3] py-3 last:border-0 last:pb-0 first:pt-0">
-                        <div>
-                          <p className="font-semibold">{product.name}</p>
+                      <div key={`${product.id}-${index}`} className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e5ded3] py-3 last:border-0 last:pb-0 first:pt-0">
+                        <div className="flex min-w-0 items-center gap-4">
+                          <Link href={`/products/${product.id}`} target="_blank" rel="noreferrer" aria-label={`Отвори продукт: ${product.name}`} className="relative h-24 w-20 shrink-0 overflow-hidden rounded-md border border-[#e5ded3] bg-[#eeeae3]">
+                            {(product.image || productImageById.get(product.id)) ? (
+                              <Image src={product.image || productImageById.get(product.id)!} alt={product.name} fill sizes="80px" unoptimized className="object-cover" />
+                            ) : (
+                              <span className="flex h-full items-center justify-center px-1 text-center text-[9px] text-[#81796e]">Няма снимка</span>
+                            )}
+                          </Link>
+                          <div className="min-w-0">
+                            <Link href={`/products/${product.id}`} target="_blank" rel="noreferrer" className="font-semibold text-[#282620] underline-offset-4 hover:underline">{product.name}</Link>
                           <p className="mt-1 text-xs text-[#777168]">
                             {product.size ? `Размер: ${product.size}` : ""}
                             {product.size && product.color ? " · " : ""}
                             {product.color ? `Цвят: ${product.color}` : ""}
                           </p>
+                          </div>
                         </div>
-                        <span className="text-sm font-semibold">× {product.quantity}</span>
+                        <span className="shrink-0 text-sm font-semibold">× {product.quantity}</span>
                       </div>
                     ))}
                   </div>
