@@ -42,14 +42,6 @@ export default function AdminProductCatalog({ products }: Props) {
     return [...known, ...extra];
   }, [category, products]);
 
-  const counts = useMemo(() => {
-    const result: Record<string, number> = {};
-    for (const product of products) {
-      result[product.subcategory || "Без подкатегория"] = (result[product.subcategory || "Без подкатегория"] ?? 0) + 1;
-    }
-    return result;
-  }, [products]);
-
   const filtered = useMemo(() => {
     const term = search.trim().toLocaleLowerCase("bg");
     return products.filter((product) => {
