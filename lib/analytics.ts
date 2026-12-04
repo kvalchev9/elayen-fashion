@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
 type CountRow = { value: number | bigint | string };
@@ -21,7 +22,7 @@ export async function ensureAnalyticsTable() {
   `);
 }
 
-async function getCount(sql: ReturnType<typeof Object> | any): Promise<number> {
+async function getCount(sql: Prisma.Sql): Promise<number> {
   const rows = await prisma.$queryRaw<CountRow[]>(sql);
   return Number(rows[0]?.value ?? 0);
 }
