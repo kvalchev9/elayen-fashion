@@ -22,8 +22,8 @@ export async function ensureAnalyticsTable() {
   `);
 }
 
-async function getCount(sql: Prisma.Sql): Promise<number> {
-  const rows = await prisma.$queryRaw<CountRow[]>(sql);
+async function getCount(query: Promise<CountRow[]>): Promise<number> {
+  const rows = await query;
   return Number(rows[0]?.value ?? 0);
 }
 
@@ -42,7 +42,7 @@ export async function getAnalyticsSummary() {
   const onlineSince = new Date(Date.now() - 5 * 60 * 1000);
 
   const [viewsDay, visitorsDay, visitorsMonth, online, topPages] = await Promise.all([
-    getCount(prisma.$queryRaw`SELECT COUNT(*)::bigint AS value FROM "VisitorEvent" WHERE "createdAt" >= ${day}`),
+    getCount(prisma.$queryRaw<CountRow[]>`SELECT COUNT(*)::bigint AS value FROM "VisitorEvent" WHERE "createdAt" >= ${day}`),
     getCount(prisma.$queryRaw`SELECT COUNT(DISTINCT "visitorId")::bigint AS value FROM "VisitorEvent" WHERE "createdAt" >= ${day}`),
     getCount(prisma.$queryRaw`SELECT COUNT(DISTINCT "visitorId")::bigint AS value FROM "VisitorEvent" WHERE "createdAt" >= ${month}`),
     getCount(prisma.$queryRaw`SELECT COUNT(DISTINCT "visitorId")::bigint AS value FROM "VisitorEvent" WHERE "createdAt" >= ${onlineSince}`),
