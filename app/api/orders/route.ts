@@ -1,5 +1,7 @@
 import { after, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { cookies } from "next/headers";
+import { recordAnalyticsEvent } from "@/lib/analytics";
 import { ORDER_FROM_EMAIL, ORDER_NOTIFICATION_EMAIL, SUPPORT_EMAIL, mailConfigStatus, transporter } from "@/lib/mail";
 
 function text(value: unknown): string {
@@ -296,6 +298,15 @@ export async function POST(request: Request) {
         },
       });
     });
+
+    try {
+      const visitorId = (await cookies()).get("elayen_visitor")?.value;
+      if (visitorId && /^[0-9a-f-]{36}$/i.test(visitorId)) {
+        await recordAnalyticsEvent({ visitorId, path: "/checkout", eventType: "purchase" });
+      }
+    } catch (analyticsError) {
+      console.error("ANALYTICS_PURCHASE_ERROR", analyticsError);
+    }
 
     // Email delivery runs after the HTTP response, so SMTP latency cannot hold checkout open.
     after(async () => {
