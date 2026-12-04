@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -28,6 +29,8 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const tidioKey = process.env.NEXT_PUBLIC_TIDIO_KEY;
+
   return (
     <html lang="bg" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-[#f7f5f0] text-[#20201d]">
@@ -38,6 +41,12 @@ export default function RootLayout({
             <Footer />
           </CartProvider>
         </WishlistProvider>
+        {tidioKey ? (
+          <Script
+            src={`https://code.tidio.co/${tidioKey}.js`}
+            strategy="lazyOnload"
+          />
+        ) : null}
       </body>
     </html>
   );
