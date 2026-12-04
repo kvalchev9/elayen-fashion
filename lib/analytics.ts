@@ -61,12 +61,12 @@ export async function getAnalyticsSummary() {
     count(prisma.$queryRaw<CountRow[]>`SELECT COUNT(*)::bigint AS value FROM "VisitorEvent" WHERE "eventType"='checkout_start' AND "createdAt">=${month}`),
     count(prisma.$queryRaw<CountRow[]>`SELECT COUNT(*)::bigint AS value FROM "VisitorEvent" WHERE "eventType"='purchase' AND "createdAt">=${month}`),
   ]);
-  const productIds = topProducts.map(p => p.productId);
+  const pageProductIds = topPages.map(p => { const match = p.path.match(/^\\/products\\/(\\d+)(?:\\/)?$/); return match ? Number(match[1]) : null; }).filter((id): id is number => id !== null);\n  const productIds = [...new Set([...topProducts.map(p => p.productId), ...pageProductIds])];
   const products = productIds.length ? await prisma.product.findMany({where:{id:{in:productIds}},select:{id:true,name:true,image:true}}) : [];
   const productMap = new Map(products.map(p=>[p.id,p]));
   return {
     viewsDay, visitorsDay, visitorsMonth, online,
-    topPages: topPages.map(x=>({path:x.path,views:Number(x.views)})),
+    topPages: topPages.map(x=>{ const match=x.path.match(/^\\/products\\/(\\d+)(?:\\/)?$/); const product=match ? productMap.get(Number(match[1])) : undefined; return {path:x.path,views:Number(x.views),productId:match ? Number(match[1]) : null,name:product?.name ?? null,image:product?.image ?? null}; }),
     hourly: hourly.map(x=>({label:x.bucket.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",hour12:false}),value:Number(x.views)})),
     daily: daily.map(x=>({label:x.bucket.toLocaleDateString("bg-BG",{day:"2-digit",month:"2-digit"}),value:Number(x.views)})),
     sources: sources.map(x=>({label:x.label,value:Number(x.value)})),
