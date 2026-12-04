@@ -61,7 +61,8 @@ export async function getAnalyticsSummary() {
     count(prisma.$queryRaw<CountRow[]>`SELECT COUNT(*)::bigint AS value FROM "VisitorEvent" WHERE "eventType"='checkout_start' AND "createdAt">=${month}`),
     count(prisma.$queryRaw<CountRow[]>`SELECT COUNT(*)::bigint AS value FROM "VisitorEvent" WHERE "eventType"='purchase' AND "createdAt">=${month}`),
   ]);
-  const pageProductIds = topPages.map(p => { const match = p.path.match(/^\\/products\\/(\\d+)(?:\\/)?$/); return match ? Number(match[1]) : null; }).filter((id): id is number => id !== null);\n  const productIds = [...new Set([...topProducts.map(p => p.productId), ...pageProductIds])];
+  const pageProductIds = topPages.map(p => { const match = p.path.match(/^\\/products\\/(\\d+)(?:\\/)?$/); return match ? Number(match[1]) : null; }).filter((id): id is number => id !== null);
+  const productIds = [...new Set([...topProducts.map(p => p.productId), ...pageProductIds])];
   const products = productIds.length ? await prisma.product.findMany({where:{id:{in:productIds}},select:{id:true,name:true,image:true}}) : [];
   const productMap = new Map(products.map(p=>[p.id,p]));
   return {
