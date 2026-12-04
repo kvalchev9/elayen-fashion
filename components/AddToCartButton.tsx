@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useCart } from "@/context/CartContext";
+import { trackAnalyticsEvent } from "@/components/VisitorTracker";
 
 
 type Props = {
@@ -119,6 +120,7 @@ export default function AddToCartButton({
 
 
 
+    trackAnalyticsEvent("add_to_cart", id);
     addToCart({
 
       id,
