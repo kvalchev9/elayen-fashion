@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
+import { trackAnalyticsEvent } from "@/components/VisitorTracker";
 
 type OrderInfo = { id: number; total: number };
 
@@ -21,6 +22,8 @@ export default function CheckoutPage() {
     courier: "Еконт",
     deliveryType: "Офис",
   });
+
+  useEffect(() => { trackAnalyticsEvent("checkout_start"); }, []);
 
   const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
