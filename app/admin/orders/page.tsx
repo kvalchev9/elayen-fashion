@@ -6,6 +6,7 @@ import DeleteOrder from "@/components/DeleteOrder";
 import AdminNavigation from "@/components/AdminNavigation";
 import OrdersFilter from "@/components/OrdersFilter";
 import MarkOrdersRead from "@/components/MarkOrdersRead";
+import { getAnalyticsSummary } from "@/lib/analytics";
 
 type Props = {
   searchParams: Promise<{ status?: string }>;
@@ -23,6 +24,8 @@ function getStatusStyle(status: string) {
 
 export default async function OrdersPage({ searchParams }: Props) {
   const { status } = await searchParams;
+  const analytics = await getAnalyticsSummary();
+  const maxPageViews = Math.max(1, ...analytics.topPages.map((item) => item.views));
 
   const orders = await prisma.order.findMany({
     where: {
@@ -83,6 +86,58 @@ export default async function OrdersPage({ searchParams }: Props) {
             <p className="admin-stat-value">{stat.value}</p>
           </div>
         ))}
+      </section>
+
+      <section className="mt-10 rounded-2xl border border-[#e7e0d5] bg-white p-5 md:p-7" aria-label="Статистика на посещенията">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="admin-eyebrow">Статистика · ELAYEN</p>
+            <h2 className="admin-section-title !mt-1 !mb-0">Посещения на сайта</h2>
+            <p className="mt-1 text-xs text-[#8a847a]">Уникални браузъри и зареждания на страници. Данните са за последните 24 часа и 30 дни.</p>
+          </div>
+          <span className="inline-flex items-center gap-2 rounded-full bg-[#edf5ef] px-3 py-1.5 text-xs font-semibold text-[#4c7557]">
+            <span className="h-2 w-2 rounded-full bg-[#5b9b69]" />
+            Активни последните 5 минути
+          </span>
+        </div>
+
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {[
+            { label: "Посетители · 24 часа", value: analytics.visitorsDay.toLocaleString("bg-BG") },
+            { label: "Преглеждания · 24 часа", value: analytics.viewsDay.toLocaleString("bg-BG") },
+            { label: "Уникални · 30 дни", value: analytics.visitorsMonth.toLocaleString("bg-BG") },
+            { label: "В момента активни", value: analytics.online.toLocaleString("bg-BG") },
+          ].map((item) => (
+            <div key={item.label} className="rounded-xl border border-[#eee8de] bg-[#faf9f6] p-4">
+              <p className="text-xs font-medium text-[#81796e]">{item.label}</p>
+              <p className="mt-2 text-3xl font-semibold tracking-tight text-[#282620]">{item.value}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-7">
+          <h3 className="text-sm font-semibold text-[#302d27]">Най-посещавани страници · 30 дни</h3>
+          {analytics.topPages.length === 0 ? (
+            <p className="mt-3 text-sm text-[#827c72]">Все още няма събрани данни. Посещенията ще се появят тук след първите отваряния на сайта.</p>
+          ) : (
+            <div className="mt-3 space-y-3">
+              {analytics.topPages.map((item) => (
+                <div key={item.path}>
+                  <div className="mb-1 flex items-center justify-between gap-3 text-xs">
+                    <span className="truncate font-medium text-[#555149]">{item.path}</span>
+                    <span className="shrink-0 text-[#81796e]">{item.views.toLocaleString("bg-BG")}</span>
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-[#eee8de]">
+                    <div className="h-full rounded-full bg-[#8b7864]" style={{ width: `${Math.max(3, (item.views / maxPageViews) * 100)}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+        <p className="mt-5 border-t border-[#eee8de] pt-4 text-[11px] leading-5 text-[#91897e]">
+          Статистиката използва случаен идентификатор в first-party cookie. Не се записват IP адреси, имена или имейли. Един и същ браузър се брои като един посетител.
+        </p>
       </section>
 
       <OrdersFilter />
