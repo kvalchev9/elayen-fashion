@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import CourierOfficeLocator from "@/components/CourierOfficeLocator";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 
@@ -9,6 +10,12 @@ export default function CheckoutPage() {
   const { cart, clearCart } = useCart();
 
   const [success, setSuccess] = useState(false);
+  const [selectedOffice, setSelectedOffice] = useState<{ courier: string; code: string; name: string; city: string; address: string } | null>(null);
+
+  const handleOfficeSelect = useCallback((office: { courier: "Еконт" | "Speedy"; code: string; name: string; city: string; address: string }) => {
+    setSelectedOffice(office);
+    setForm((current) => ({ ...current, city: office.city || current.city, address: [office.name, office.address, office.code ? "Код: " + office.code : ""].filter(Boolean).join(" — ") }));
+  }, []);
 
 
   const [form, setForm] = useState({
@@ -58,6 +65,11 @@ export default function CheckoutPage() {
     e.preventDefault();
 
 
+
+    if (form.deliveryType === "Офис" && !selectedOffice) {
+      alert("Моля, изберете офис от официалната карта на куриера.");
+      return;
+    }
 
     if (cart.length === 0) {
       alert("Количката е празна");
@@ -265,14 +277,24 @@ export default function CheckoutPage() {
 
 
 
-          <textarea
-            required
-            name="address"
-            value={form.address}
-            onChange={handleChange}
-            placeholder="Офис или адрес"
-            className="h-32 w-full rounded-lg border bg-white px-4 py-3 text-black"
-          />
+          {form.deliveryType === "Офис" ? (
+            <CourierOfficeLocator courier={form.courier as "Еконт" | "Speedy"} onSelect={handleOfficeSelect} />
+          ) : (
+            <textarea
+              required
+              name="address"
+              value={form.address}
+              onChange={handleChange}
+              placeholder="Пълен адрес за доставка"
+              className="h-32 w-full rounded-lg border bg-white px-4 py-3 text-black"
+            />
+          )}
+
+          {form.deliveryType === "Офис" && selectedOffice && (
+            <p className="rounded-lg bg-green-50 p-3 text-sm text-green-800">
+              Избран офис: {selectedOffice.name}{selectedOffice.city ? ", " + selectedOffice.city : ""}
+            </p>
+          )}
 
 
 
