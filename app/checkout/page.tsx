@@ -1,17 +1,29 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import CourierOfficeLocator from "@/components/CourierOfficeLocator";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { trackAnalyticsEvent } from "@/components/VisitorTracker";
 
 type OrderInfo = { id: number; total: number };
+type SelectedOffice = { courier: "Еконт" | "Speedy"; code: string; name: string; city: string; address: string };
 
 export default function CheckoutPage() {
   const { cart, clearCart } = useCart();
   const [orderInfo, setOrderInfo] = useState<OrderInfo | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [selectedOffice, setSelectedOffice] = useState<SelectedOffice | null>(null);
+
+  const handleOfficeSelect = useCallback((office: SelectedOffice) => {
+    setSelectedOffice(office);
+    setForm((current) => ({
+      ...current,
+      city: office.city || current.city,
+      address: [office.name, office.address, office.code ? "Код: " + office.code : ""].filter(Boolean).join(" — "),
+    }));
+  }, []);
 
   const [form, setForm] = useState({
     name: "",
@@ -30,7 +42,9 @@ export default function CheckoutPage() {
   function handleChange(
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
   ) {
-    setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
+    const { name, value } = event.target;
+    setForm((current) => ({ ...current, [name]: value }));
+    if (name === "courier" || name === "deliveryType") setSelectedOffice(null);
   }
 
   async function handleSubmit(event: React.FormEvent) {
@@ -39,6 +53,11 @@ export default function CheckoutPage() {
 
     if (cart.length === 0) {
       setError("Количката е празна.");
+      return;
+    }
+
+    if (form.deliveryType === "Офис" && !selectedOffice) {
+      setError("Моля, изберете офис от официалната карта на куриера.");
       return;
     }
 
