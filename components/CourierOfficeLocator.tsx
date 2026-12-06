@@ -55,6 +55,12 @@ function findOfficePayload(value: unknown, depth = 0): Record<string, unknown> |
 }
 
 function normalizeOffice(value: unknown, courier: Courier): SelectedOffice | null {
+  // Speedy's official v3 widget posts the selected office ID itself (number/string),
+  // not an object. This is confirmed by its selectOffice(officeID) implementation.
+  if (courier === "Speedy" && (typeof value === "number" || (typeof value === "string" && /^\\d+$/.test(value.trim())))) {
+    const code = String(value).trim();
+    return { courier, code, name: "Офис на Speedy", city: "", address: "" };
+  }
   const obj = findOfficePayload(value);
   if (!obj) return null;
   const address = objectOf(obj.address) ?? {};
@@ -89,7 +95,14 @@ export default function CourierOfficeLocator({ courier, onSelect }: Props) {
       const params = new URLSearchParams({ shopUrl: "https://elayen.eu", officeType: "office", lang: "bg" });
       return `https://officelocator.econt.com/?${params.toString()}`;
     }
-    return "https://services.speedy.bg/office_locator_widget_v3/office_locator.php?lang=bg";
+    const params = new URLSearchParams({
+      lang: "bg",
+      selectOfficeButtonCaption: "Избери офис",
+      officeType: "ALL",
+      dropOff: "1",
+      pickUp: "1",
+    });
+    return `https://services.speedy.bg/office_locator_widget_v3/office_locator.php?${params.toString()}`;
   }, [courier]);
 
   useEffect(() => {
