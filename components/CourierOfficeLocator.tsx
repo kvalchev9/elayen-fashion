@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 type Courier = "Еконт" | "Speedy";
 type SelectedOffice = { courier: Courier; code: string; name: string; city: string; address: string };
@@ -10,12 +10,99 @@ type Props = {
   onSelect: (office: SelectedOffice) => void;
 };
 
+function asObject(value: unknown): Record<string, unknown> | null {
+  if (typeof value === "string") {
+    try {
+      const parsed: unknown = JSON.parse(value);
+      return parsed && typeof parsed === "object" ? parsed as Record<string, unknown> : null;
+    } catch {
+      return null;
+    }
+  }
+  return value && typeof value === "object" ? value as Record<string, unknown> : null;
+}
+
 function text(value: unknown): string {
-  return typeof value === "string" || typeof value === "number" ? String(value) : "";
+  if (typeof value === "string" || typeof value === "number") return String(value);
+  return "";
+}
+
+function firstText(...values: unknown[]): string {
+  for (const value of values) {
+    const result = text(value);
+    if (result.trim()) return result.trim();
+  }
+  return "";
+}
+
+function normalizeOffice(message: unknown, courier: Courier): SelectedOffice | null {
+  const raw = asObject(message);
+  if (!raw) return null;
+
+  // Speedy may send the returnedOfficeJsonObject as a JSON string inside
+  // the postMessage payload; Econt sends an object in "office".
+  const nested = asObject(
+    raw.returnedOfficeJsonObject ??
+    raw.office ??
+    raw.data ??
+    raw.payload ??
+    raw.message
+  );
+  const candidate = nested ?? raw;
+  const addressObject = asObject(candidate.address) ?? asObject(candidate.officeAddress) ?? {};
+  const cityObject = asObject(addressObject.site) ?? asObject(addressObject.city) ?? {};
+
+  const city = firstText(
+    cityObject.name,
+    cityObject.siteName,
+    addressObject.siteName,
+    addressObject.cityName,
+    candidate.siteName,
+    candidate.city,
+    raw.siteName,
+    raw.city
+  );
+
+  const address = firstText(
+    addressObject.fullAddress,
+    addressObject.address,
+    addressObject.address1,
+    candidate.fullAddress,
+    candidate.addressText,
+    typeof candidate.address === "string" ? candidate.address : "",
+    candidate.addressNote
+  );
+
+  const name = firstText(
+    candidate.name,
+    candidate.officeName,
+    candidate.nameOffice,
+    candidate.nameEn,
+    raw.officeName
+  );
+  const code = firstText(
+    candidate.code,
+    candidate.officeCode,
+    candidate.id,
+    candidate.siteId,
+    candidate.officeId,
+    raw.officeCode,
+    raw.officeId
+  );
+
+  if (!name && !address && !code) return null;
+  return {
+    courier,
+    code,
+    name: name || (courier === "Еконт" ? "Офис на Еконт" : "Офис на Speedy"),
+    city,
+    address,
+  };
 }
 
 export default function CourierOfficeLocator({ courier, onSelect }: Props) {
   const [office, setOffice] = useState<SelectedOffice | null>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
 
   const iframeUrl = useMemo(() => {
     if (courier === "Еконт") {
@@ -31,39 +118,17 @@ export default function CourierOfficeLocator({ courier, onSelect }: Props) {
 
   useEffect(() => {
     setOffice(null);
-    const allowedOrigins = courier === "Еконт"
-      ? new Set(["https://officelocator.econt.com"])
-      : new Set(["https://services.speedy.bg"]);
+    const allowedOrigin = courier === "Еконт"
+      ? "https://officelocator.econt.com"
+      : "https://services.speedy.bg";
 
     function handleMessage(event: MessageEvent) {
-      if (!allowedOrigins.has(event.origin)) return;
-      const raw = event.data as Record<string, unknown> | null;
-      if (!raw || typeof raw !== "object") return;
+      if (event.origin !== allowedOrigin) return;
+      if (iframeRef.current?.contentWindow && event.source !== iframeRef.current.contentWindow) return;
 
-      // Econt sends { office: { id, code, name, address: { city, fullAddress } } }.
-      // Speedy widget versions may return returnedOfficeJsonObject or office.
-      const candidate = (raw.office ?? raw.returnedOfficeJsonObject ?? raw) as Record<string, unknown>;
-      if (!candidate || typeof candidate !== "object") return;
+      const selected = normalizeOffice(event.data, courier);
+      if (!selected) return;
 
-      const addressData = candidate.address && typeof candidate.address === "object"
-        ? candidate.address as Record<string, unknown>
-        : {};
-      const cityData = addressData.city && typeof addressData.city === "object"
-        ? addressData.city as Record<string, unknown>
-        : {};
-      const city = text(cityData.name ?? candidate.city ?? raw.city_name);
-      const address = text(addressData.fullAddress ?? candidate.fullAddress ?? candidate.addressText ?? candidate.address);
-      const name = text(candidate.name ?? candidate.officeName ?? candidate.nameOffice);
-      const code = text(candidate.code ?? candidate.officeCode ?? candidate.id ?? candidate.siteId);
-
-      if (!name && !address) return;
-      const selected: SelectedOffice = {
-        courier,
-        code,
-        name: name || (courier === "Еконт" ? "Офис на Еконт" : "Офис на Speedy"),
-        city,
-        address,
-      };
       setOffice(selected);
       onSelect(selected);
     }
@@ -79,6 +144,7 @@ export default function CourierOfficeLocator({ courier, onSelect }: Props) {
         <p className="mt-1 text-sm text-gray-500">Избери реален офис от официалния локатор на куриера.</p>
       </div>
       <iframe
+        ref={iframeRef}
         title={`Офиси на ${courier}`}
         src={iframeUrl}
         allow="geolocation"
@@ -93,7 +159,7 @@ export default function CourierOfficeLocator({ courier, onSelect }: Props) {
           {office.code && <p className="text-xs text-gray-500">Код: {office.code}</p>}
         </div>
       ) : (
-        <p className="text-sm text-amber-700">След избора в картата, проверете дали избраният офис се показва тук. Ако не се върне автоматично от локатора, не изпращайте поръчката преди да се потвърди.</p>
+        <p className="text-sm text-amber-700">След избора натиснете бутона за потвърждение в картата на куриера. Офисът трябва да се покаже тук, преди да изпратите поръчката.</p>
       )}
     </section>
   );
