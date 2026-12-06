@@ -24,7 +24,7 @@ export default function ProductFilters({ category, subcategory, availableCategor
           {(["Дамски", "Мъжки", "Аксесоари"] as const).map((value) => (
             <li key={value}>
               <Link href={`/products?category=${encodeURIComponent(value)}`} className={linkClass(value)}>{value}</Link>
-              {category === value && (
+              {category === value && value !== "Мъжки" && (
                 <ul className="mt-1 space-y-1 border-l border-[#e6e1d8]">
                   {(availableCategories[value]?.length ? availableCategories[value] : PRODUCT_SUBCATEGORIES[value] ?? []).map((item) => (
                     <li key={item}><Link href={`/products?category=${encodeURIComponent(value)}&subcategory=${encodeURIComponent(item)}`} className={subcategoryLink(item)}>{item}</Link></li>
