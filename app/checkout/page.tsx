@@ -16,15 +16,6 @@ export default function CheckoutPage() {
   const [error, setError] = useState("");
   const [selectedOffice, setSelectedOffice] = useState<SelectedOffice | null>(null);
 
-  const handleOfficeSelect = useCallback((office: SelectedOffice) => {
-    setSelectedOffice(office);
-    setForm((current) => ({
-      ...current,
-      city: office.city || current.city,
-      address: [office.name, office.address, office.code ? "Код: " + office.code : ""].filter(Boolean).join(" — "),
-    }));
-  }, []);
-
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -34,6 +25,15 @@ export default function CheckoutPage() {
     courier: "Еконт",
     deliveryType: "Офис",
   });
+
+  const handleOfficeSelect = useCallback((office: SelectedOffice) => {
+    setSelectedOffice(office);
+    setForm((current) => ({
+      ...current,
+      city: office.city || current.city,
+      address: [office.name, office.address, office.code ? "Код: " + office.code : ""].filter(Boolean).join(" — "),
+    }));
+  }, []);
 
   useEffect(() => { trackAnalyticsEvent("checkout_start"); }, []);
 
@@ -129,12 +129,23 @@ export default function CheckoutPage() {
             <option value="Адрес">До адрес</option>
           </select>
 
-          <input required minLength={2} maxLength={100} name="city" value={form.city}
-            onChange={handleChange} placeholder="Град"
-            className="w-full rounded-lg border bg-white px-4 py-3 text-black" />
-          <textarea required minLength={2} maxLength={500} name="address" value={form.address}
-            onChange={handleChange} placeholder="Офис или адрес"
-            className="h-32 w-full rounded-lg border bg-white px-4 py-3 text-black" />
+          {form.deliveryType === "Офис" ? (
+            <CourierOfficeLocator courier={form.courier as "Еконт" | "Speedy"} onSelect={handleOfficeSelect} />
+          ) : (
+            <>
+              <input required minLength={2} maxLength={100} name="city" value={form.city}
+                onChange={handleChange} placeholder="Град"
+                className="w-full rounded-lg border bg-white px-4 py-3 text-black" />
+              <textarea required minLength={2} maxLength={500} name="address" value={form.address}
+                onChange={handleChange} placeholder="Пълен адрес за доставка"
+                className="h-32 w-full rounded-lg border bg-white px-4 py-3 text-black" />
+            </>
+          )}
+          {form.deliveryType === "Офис" && selectedOffice && (
+            <p className="rounded-lg bg-[#f6f3ee] p-3 text-sm text-gray-800">
+              Избран офис: {selectedOffice.name}{selectedOffice.city ? ", " + selectedOffice.city : ""}
+            </p>
+          )}
 
           {error && <p role="alert" className="rounded border border-red-500 p-3 text-red-600">{error}</p>}
 
