@@ -8,10 +8,21 @@ type Props = { courier: Courier; onSelect: (office: SelectedOffice) => void };
 
 function objectOf(value: unknown): Record<string, unknown> | null {
   if (typeof value === "string") {
+    const source = value.trim();
     try {
-      const parsed: unknown = JSON.parse(value);
+      const parsed: unknown = JSON.parse(source);
       return parsed && typeof parsed === "object" && parsed !== null ? parsed as Record<string, unknown> : null;
-    } catch { return null; }
+    } catch {
+      const start = source.indexOf("{");
+      const end = source.lastIndexOf("}");
+      if (start >= 0 && end > start) {
+        try {
+          const parsed: unknown = JSON.parse(source.slice(start, end + 1));
+          return parsed && typeof parsed === "object" && parsed !== null ? parsed as Record<string, unknown> : null;
+        } catch { return null; }
+      }
+      return null;
+    }
   }
   return value && typeof value === "object" && value !== null ? value as Record<string, unknown> : null;
 }
@@ -26,7 +37,7 @@ function findOfficePayload(value: unknown, depth = 0): Record<string, unknown> |
   if (depth > 4) return null;
   const obj = objectOf(value);
   if (!obj) return null;
-  const direct = obj.returnedOfficeJsonObject ?? obj.office ?? obj.selectedOffice ?? obj.officeData;
+  const direct = obj.returnedOfficeJsonObject ?? obj.office ?? obj.selectedOffice ?? obj.officeData ?? obj.returnedOffice ?? obj.selected_office;
   if (direct !== undefined) {
     const found = findOfficePayload(direct, depth + 1);
     if (found) return found;
@@ -34,7 +45,7 @@ function findOfficePayload(value: unknown, depth = 0): Record<string, unknown> |
   const name = pick(obj.name, obj.officeName, obj.nameOffice);
   const id = pick(obj.id, obj.officeId, obj.officeCode, obj.code, obj.siteId);
   if (name || id) return obj;
-  for (const key of ["data", "payload", "message", "detail", "result", "selected"]) {
+  for (const key of ["data", "payload", "message", "detail", "result", "selected", "officeInfo", "officeData", "returnedOfficeJsonObject"]) {
     if (obj[key] !== undefined) {
       const found = findOfficePayload(obj[key], depth + 1);
       if (found) return found;
@@ -85,7 +96,10 @@ export default function CourierOfficeLocator({ courier, onSelect }: Props) {
     setOffice(null);
     const allowedOrigin = courier === "Еконт" ? "https://officelocator.econt.com" : "https://services.speedy.bg";
     function handleMessage(event: MessageEvent) {
-      if (event.origin !== allowedOrigin) return;
+      if (event.source !== iframeRef.current?.contentWindow) return;
+      const validOrigin = event.origin === allowedOrigin ||
+        (courier === "Speedy" && event.origin.endsWith(".speedy.bg"));
+      if (!validOrigin) return;
       const selected = normalizeOffice(event.data, courier);
       if (!selected) return;
       setOffice(selected);
